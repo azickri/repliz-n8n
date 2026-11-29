@@ -23,7 +23,7 @@ export class ReplizComment implements INodeType {
 				options: [
 					{ name: 'Get All', value: 'getAll', description: 'Retrieve all stored comments', action: 'Get all comments' },
 					{ name: 'Get', value: 'get', description: 'Retrieve detailed info of a specific comment', action: 'Get a comment' },
-					{ name: 'Delete', value: 'delete', description: 'Delete a comment from the platform', action: 'Delete a comment' },
+					{ name: 'Delete', value: 'delete', description: 'Delete a comment from the platform. A Threads mention can\'t be deleted (400).', action: 'Delete a comment' },
 					{ name: 'Reply', value: 'reply', description: 'Send a reply to a stored comment on the original platform', action: 'Reply to comment' },
 					{ name: 'Update Status', value: 'updateStatus', description: 'Update comment status (pending, resolved, ignored)', action: 'Update comment status' },
 				],
@@ -66,6 +66,17 @@ export class ReplizComment implements INodeType {
 						],
 						default: '',
 						description: 'Filter by comment status',
+					},
+					{
+						displayName: 'Type',
+						name: 'type',
+						type: 'options',
+						options: [
+							{ name: 'Comment', value: 'comment', description: 'Comments on the posts of the account' },
+							{ name: 'Mention', value: 'mention', description: 'Threads posts that mention the account' },
+						],
+						default: '',
+						description: 'Filter by comments or Threads mentions. Both when not set.',
 					},
 					{
 						displayName: 'Account IDs',
@@ -163,6 +174,7 @@ export class ReplizComment implements INodeType {
 					const filters = this.getNodeParameter('filters', i) as any;
 					const qs: any = {};
 					if (filters.status) qs.status = filters.status;
+					if (filters.type) qs.type = filters.type;
 					if (filters.search) qs.search = filters.search;
 					if (filters.accountIds) qs.accountIds = filters.accountIds.split(',').map((s: string) => s.trim()).filter(Boolean);
 

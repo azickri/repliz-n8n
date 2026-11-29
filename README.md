@@ -13,7 +13,7 @@ This package provides 27 nodes, each mapped to a specific Repliz API group:
 ### Account Management
 
 **Repliz Account** `Standard+`
-Manage connected workspace accounts. Operations: Get All, Count, Get, Get Statistics, Update Automation, Delete. Update Automation takes `pause` to pause the DM automation of a chat when the account replies to it by hand, and every AI reply can read knowledge from Repliz Knowledge (`knowledgeIds`) and answer each person only once in a while (`limit`).
+Manage connected workspace accounts. Operations: Get All, Count, Get, Get Statistics, Update Automation, Delete. Update Automation takes `pause` to pause the DM automation of a chat when the account replies to it by hand, `mention` (Threads) to reply under Threads posts that mention the account, and every AI reply can read knowledge from Repliz Knowledge (`knowledgeIds`) and answer each person only once in a while (`limit`).
 
 **Repliz Account Facebook** `Gold+`
 Connect and authenticate Facebook pages. Operations: Authorize, Get Pages, Exchange Token, Connect, Reconnect.
@@ -53,7 +53,7 @@ Connect and authenticate Pinterest accounts. Operations: Authorize, Connect, Rec
 ### Comment & Chat
 
 **Repliz Comment** `Standard+`
-Manage and moderate comments collected by Repliz. Operations: Get All, Get, Delete, Reply, Update Status. Reply can send an image along with the text (`Image URL` and `Image MIME Type`) on Facebook, Threads, TikTok, LinkedIn, and X (Twitter).
+Manage and moderate comments collected by Repliz. Operations: Get All, Get, Delete, Reply, Update Status. Reply can send an image along with the text (`Image URL` and `Image MIME Type`) on Facebook, Threads, TikTok, LinkedIn, and X (Twitter). Threads posts that mention an account are listed too, with `type: mention`, and Get All filters them with `Type`; Reply answers under the post, and Delete fails with `400` because the post belongs to someone else.
 
 **Repliz Contact** `Standard+`
 Manage the contacts Repliz creates from everyone who comments on or messages your accounts: a light CRM with a funnel stage (`new`, `contacted`, `interested`, `won`, `lost`), tags, a note and a follow-up reminder. Operations: Get All, Count, Get Tags, Get, Get by Comment, Get by Chat, Update, Set Follow-up, Remove Follow-up, Delete. Update only changes the fields you add; Update and the follow-up operations return the contact afterwards.

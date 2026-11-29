@@ -1209,7 +1209,7 @@
     },
     "/public/comment": {
       "get": {
-        "description": "\nRetrieve a list of comments stored in the system.\n\nThis endpoint is used to fetch comments that have been collected and stored in Repliz (previously known as queue).\nIt includes comments from various platforms that are ready for management, moderation, or automation.\n\nResponse:\n- Returns an array of comment objects\n- Each comment includes id, platform, content, status, and timestamp\n",
+        "description": "\nRetrieve a list of comments stored in the system.\n\nThis endpoint is used to fetch comments that have been collected and stored in Repliz (previously known as queue).\nIt includes comments from various platforms that are ready for management, moderation, or automation.\nThreads posts that mention the account are listed too, with `type: mention`. Filter them with `type`.\n\nResponse:\n- Returns an array of comment objects\n- Each comment includes id, platform, content, status, and timestamp\n",
         "operationId": "CommentController_getComment",
         "parameters": [
           {
@@ -1240,6 +1240,17 @@
               "example": "pending",
               "type": "string",
               "enum": ["pending", "resolved", "ignored"]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "`comment` (comments on the account posts) or `mention` (Threads posts that mention the account). Both when left out.",
+            "schema": {
+              "example": "mention",
+              "type": "string",
+              "enum": ["comment", "mention"]
             }
           },
           {
@@ -1489,7 +1500,7 @@
         "tags": ["API Comment (Standard+)"]
       },
       "delete": {
-        "description": "\nDelete a comment from the platform.\n\nThis endpoint is used to remove a comment associated with the content on the social media platform.\nIt can be used for comment moderation or removing unwanted comments.\n\nParameters:\n- commentId (string) — The unique identifier of the comment\n\nResponse:\n- No content is returned on success (204 No Content)\n",
+        "description": "\nDelete a comment from the platform.\n\nThis endpoint is used to remove a comment associated with the content on the social media platform.\nIt can be used for comment moderation or removing unwanted comments.\nA Threads mention (`type: mention`) can't be deleted, the post belongs to another Threads user, so it returns 400.\n\nParameters:\n- commentId (string) — The unique identifier of the comment\n\nResponse:\n- No content is returned on success (204 No Content)\n",
         "operationId": "CommentController_removeComment",
         "parameters": [
           {
@@ -14517,6 +14528,10 @@
               { "$ref": "#/components/schemas/ConfigAutomationStoryMention" }
             ]
           },
+          "mention": {
+            "description": "Threads only. Replies under the posts that mention the account, with the same fields as `reply`. `limit` counts per person for the whole account. When left out, the saved setting is kept.",
+            "allOf": [{ "$ref": "#/components/schemas/ConfigAutomationReply" }]
+          },
           "pause": {
             "description": "Pauses the DM automation of a chat when the account replies by hand. When left out, the saved setting is kept.",
             "allOf": [{ "$ref": "#/components/schemas/ConfigAutomationPause" }]
@@ -15926,6 +15941,10 @@
             "allOf": [
               { "$ref": "#/components/schemas/ConfigAutomationStoryMention" }
             ]
+          },
+          "mention": {
+            "description": "Threads only. Replies under the posts that mention the account, with the same fields as `reply`. `limit` counts per person for the whole account. When left out, the saved setting is kept.",
+            "allOf": [{ "$ref": "#/components/schemas/ConfigAutomationReply" }]
           }
         },
         "required": ["delete", "reply", "like", "message", "chat", "story"]
@@ -15939,7 +15958,7 @@
             "description": "Name shown in the template list, for example `Giveaway replies`. Search in Get Template matches it."
           },
           "config": {
-            "description": "The automation modules saved in the template: `delete`, `reply`, `like`, `message`, `chat`, `story`, and `storyMention`. Send every module, with `isActive: false` for the ones you do not use. `storyMention` is optional; when left out on update, the saved setting is kept.",
+            "description": "The automation modules saved in the template: `delete`, `reply`, `like`, `message`, `chat`, `story`, `storyMention`, and `mention`. Send every module, with `isActive: false` for the ones you do not use. `storyMention` and `mention` are optional; when left out on update, the saved setting is kept.",
             "allOf": [
               { "$ref": "#/components/schemas/ConfigAutomationTemplate" }
             ]
