@@ -8425,6 +8425,170 @@
         "tags": ["API Research (Gold+)"]
       }
     },
+    "/public/research/instagram/content/user": {
+      "get": {
+        "description": "\nRetrieve the posts of another Instagram account by username.\n\nThis endpoint uses Instagram Business Discovery to list the latest posts of a public Instagram Business or Creator account, newest first.\nIt is useful for monitoring, reviewing, or analyzing content from a specific account.\n\nParameters:\n- accountId (string) — A connected Instagram account with Music & Research turned on\n- username (string) — The target Instagram username\n- nextToken (string, optional) — Token for retrieving the next page of results\n\nHow it works:\n- The lookup runs with the Music & Research access of accountId, so turn it on for that account first\n- Only Business and Creator accounts can be looked up; personal and private accounts return an error from Instagram\n\nResponse:\n- Returns up to 30 posts per page with caption, type, media, owner, url, like and comment count, and publish time\n- nextToken for the next page, empty on the last page\n",
+        "operationId": "ResearchController_searchContentUserInstagram",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "query",
+            "description": "ID of a connected Instagram account with Music & Research turned on, the `_id` from Get Account. The search runs with its access.",
+            "schema": {
+              "example": "680affa5ce12f2f72916f67e",
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "required": true,
+            "in": "query",
+            "description": "Instagram username whose posts to list, with or without `@`. Only Business and Creator accounts can be looked up.",
+            "schema": { "example": "instagram", "type": "string" }
+          },
+          {
+            "name": "nextToken",
+            "required": false,
+            "in": "query",
+            "description": "Cursor for the next page: the `nextToken` of the previous response. Leave it out for the first page. An empty `nextToken` in the response means there are no more pages.",
+            "schema": {
+              "example": "QVFIUmx1WTBpMGpJWXprYzVYaVhabW55dVpycko4U2xURGE5ODNtNFZAPal94WTNyV2",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "docs": [
+                    {
+                      "id": "18012345678901234",
+                      "title": "",
+                      "description": "Kopi pagi ini #kopi",
+                      "topic": "",
+                      "type": "image",
+                      "owner": {
+                        "id": "17841400000000000",
+                        "name": "instagram",
+                        "picture": "https://scontent.cdninstagram.com/v/t51.2885-19/picture.jpg",
+                        "isVerified": false
+                      },
+                      "medias": [
+                        {
+                          "type": "image",
+                          "thumbnail": "https://scontent.cdninstagram.com/v/t51.2885-15/photo.jpg",
+                          "url": "https://scontent.cdninstagram.com/v/t51.2885-15/photo.jpg"
+                        }
+                      ],
+                      "url": "https://www.instagram.com/p/DABCdefGhij/",
+                      "link": "",
+                      "statistic": { "like": 120, "comment": 8 },
+                      "createdAt": "2026-11-20T03:10:00.000Z"
+                    }
+                  ],
+                  "nextToken": "QVFIUmx1WTBpMGpJWXprYzVYaVhabW55dVpycko4U2xURGE5ODNtNFZAPal94WTNyV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 400,
+                  "message": "turn on music and research for this instagram account first"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": { "code": 404, "message": "account not found" }
+              }
+            }
+          }
+        },
+        "security": [{ "basic": [] }, { "bearer": [] }],
+        "summary": "API Search Content User Instagram",
+        "tags": ["API Research (Gold+)"]
+      }
+    },
+    "/public/research/instagram/user": {
+      "get": {
+        "description": "\nLook up the profile of another Instagram account by username.\n\nThis endpoint uses Instagram Business Discovery to return the public profile of an Instagram Business or Creator account.\nIt helps check an account before retrieving its content.\n\nParameters:\n- accountId (string) — A connected Instagram account with Music & Research turned on\n- username (string) — The target Instagram username\n\nHow it works:\n- The lookup runs with the Music & Research access of accountId, so turn it on for that account first\n- Only Business and Creator accounts can be looked up; personal and private accounts return an error from Instagram\n\nResponse:\n- Returns one profile with name, username, picture, biography, website, and the follower, following, and post counts\n",
+        "operationId": "ResearchController_searchUserInstagram",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "query",
+            "description": "ID of a connected Instagram account with Music & Research turned on, the `_id` from Get Account. The lookup runs with its access.",
+            "schema": {
+              "example": "680affa5ce12f2f72916f67e",
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "required": true,
+            "in": "query",
+            "description": "Instagram username to look up, with or without `@`. Only Business and Creator accounts can be looked up.",
+            "schema": { "example": "instagram", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "name": "Instagram",
+                  "username": "instagram",
+                  "picture": "https://scontent.cdninstagram.com/v/t51.2885-19/picture.jpg",
+                  "biography": "Discover what's new on Instagram",
+                  "website": "https://about.instagram.com",
+                  "isVerified": false,
+                  "statistic": {
+                    "follower": 690000000,
+                    "following": 240,
+                    "media": 8200
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 400,
+                  "message": "turn on music and research for this instagram account first"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": { "code": 404, "message": "account not found" }
+              }
+            }
+          }
+        },
+        "security": [{ "basic": [] }, { "bearer": [] }],
+        "summary": "API Search User Instagram",
+        "tags": ["API Research (Gold+)"]
+      }
+    },
     "/public/report": {
       "get": {
         "description": "\nRetrieve a list of automation reports.\n\nThis endpoint is used to fetch reports generated from automation executions.\nIt provides an overview of automation results, including execution status, timestamps, and related automation information.\n\nResponse:\n- Returns an array of automation report objects\n- Each report includes id, automation information, execution status, and timestamps\n",

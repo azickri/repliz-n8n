@@ -99,6 +99,7 @@ Create and manage reusable automation templates. Operations: Get All, Create, Ge
 **Repliz Research** `Gold+`
 Discover and analyze social media content and profiles from external accounts. Useful for competitor research, trend monitoring, and audience insights.
 Operations: Get Threads Content by URL (turns a post link into the post and its ID, for example to reply with Repliz Content), Search Threads Content by Keyword (with sort, mode, media type, date range, and author filters), Search Threads Content by User, Search Threads User.
+Instagram operations (they run with Music & Research, so turn it on for the Instagram account first with Repliz Account Instagram → Authorize Music & Research and Connect Music & Research; only Business and Creator accounts can be looked up): Search Instagram Content by User (up to 30 posts per page, newest first), Search Instagram User (profile with biography, website, and follower, following, and post counts).
 TikTok operations (they run through TikWM, so save your TikWM API key in Repliz under Setting → TikWM key first): Search TikTok Hashtags, Search TikTok Videos (with publish time and sort filters), Search TikTok Photo Posts, Search TikTok Content by User, List TikTok Comments, List TikTok Comment Replies.
 
 **Repliz Report** `Gold+`

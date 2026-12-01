@@ -15,6 +15,11 @@ const tiktokOperations = [
   'listTikTokCommentReplies',
 ];
 
+const instagramOperations = [
+  'searchInstagramContentByUser',
+  'searchInstagramUser',
+];
+
 export class ReplizResearch implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Repliz Research',
@@ -54,6 +59,20 @@ export class ReplizResearch implements INodeType {
             value: 'listTikTokComments',
             description: 'List the comments of a public TikTok post (TikWM key)',
             action: 'List TikTok comments',
+          },
+          {
+            name: 'Search Instagram Content by User',
+            value: 'searchInstagramContentByUser',
+            description:
+              'Retrieve the latest posts of an Instagram Business or Creator account by username',
+            action: "Search Instagram content by user's profile",
+          },
+          {
+            name: 'Search Instagram User',
+            value: 'searchInstagramUser',
+            description:
+              'Look up an Instagram Business or Creator profile by username',
+            action: 'Search Instagram user profile',
           },
           {
             name: 'Search Threads Content by Keyword',
@@ -109,6 +128,14 @@ export class ReplizResearch implements INodeType {
         type: 'notice',
         default: '',
         displayOptions: { show: { operation: tiktokOperations } },
+      },
+      {
+        displayName:
+          'Instagram research runs with Music & Research, so turn it on for the Instagram account first (Repliz Account Instagram → Authorize Music & Research and Connect Music & Research, or the account card in the Repliz dashboard). Only Business and Creator accounts can be looked up; personal and private accounts return an error from Instagram.',
+        name: 'instagramNotice',
+        type: 'notice',
+        default: '',
+        displayOptions: { show: { operation: instagramOperations } },
       },
       // Shared: Account ID
       {
@@ -263,6 +290,39 @@ export class ReplizResearch implements INodeType {
         default: '',
         description:
           'Pagination cursor token from a previous response to fetch the next page of results',
+      },
+      // Search Instagram Content by User / Search Instagram User
+      {
+        displayName: 'Account ID',
+        name: 'accountId',
+        type: 'string',
+        required: true,
+        displayOptions: { show: { operation: instagramOperations } },
+        default: '',
+        description:
+          'The ID of your connected Instagram account with Music & Research turned on, used to perform the research',
+      },
+      {
+        displayName: 'Username',
+        name: 'username',
+        type: 'string',
+        required: true,
+        displayOptions: { show: { operation: instagramOperations } },
+        default: '',
+        placeholder: 'e.g. instagram',
+        description:
+          "The Instagram username to look up, with or without the '@' prefix",
+      },
+      {
+        displayName: 'Next Token',
+        name: 'nextToken',
+        type: 'string',
+        displayOptions: {
+          show: { operation: ['searchInstagramContentByUser'] },
+        },
+        default: '',
+        description:
+          'Pagination cursor token from a previous response to fetch the next page of results (up to 30 posts per page, newest first). An empty nextToken in the response means there are no more pages.',
       },
       // TikTok: keyword searches
       {
@@ -424,6 +484,27 @@ export class ReplizResearch implements INodeType {
             this,
             'GET',
             '/public/research/threads/user',
+            {},
+            { accountId, username },
+          );
+        } else if (operation === 'searchInstagramContentByUser') {
+          const username = this.getNodeParameter('username', i) as string;
+          const nextToken = this.getNodeParameter('nextToken', i, '') as string;
+          const qs: any = { accountId, username };
+          if (nextToken) qs.nextToken = nextToken;
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            '/public/research/instagram/content/user',
+            {},
+            qs,
+          );
+        } else if (operation === 'searchInstagramUser') {
+          const username = this.getNodeParameter('username', i) as string;
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            '/public/research/instagram/user',
             {},
             { accountId, username },
           );
