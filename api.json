@@ -8082,7 +8082,7 @@
     },
     "/public/research/threads/content/search": {
       "get": {
-        "description": "\nSearch public content on Threads.\n\nThis endpoint is used to search Threads posts based on a keyword or phrase.\nIt allows retrieving content from the platform for discovery, analysis, or engagement purposes.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- search (string) — Keyword or phrase used to search content\n- nextToken (string, optional) — Token for retrieving the next page of results\n\nResponse:\n- Returns an array of Threads content objects\n- Includes content details such as id, text, media, author, and publish timestamp\n- May include nextToken for pagination\n",
+        "description": "\nSearch public content on Threads.\n\nThis endpoint is used to search Threads posts based on a keyword or phrase.\nIt allows retrieving content from the platform for discovery, analysis, or engagement purposes.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- search (string) — Keyword or phrase used to search content\n- nextToken (string, optional) — Token for retrieving the next page of results\n\nResponse:\n- Returns an array of Threads content objects\n- Includes content details such as id, text, media, author, and publish timestamp\n- additionalInfo tells whether the post is a reply (isReply), with the id of the post it answers (parentId) and of the first post of the thread (rootId)\n- May include nextToken for pagination\n",
         "operationId": "ResearchController_searchContentThreads",
         "parameters": [
           {
@@ -8186,6 +8186,11 @@
                       },
                       "medias": [],
                       "url": "https://www.threads.com/@bayu_anjani_megumin/post/DTF6qjcEshy",
+                      "additionalInfo": {
+                        "isReply": true,
+                        "parentId": "18064773218402915",
+                        "rootId": "17921836450081276"
+                      },
                       "createdAt": "2026-01-04T14:40:18.000Z"
                     }
                   ],
@@ -8210,7 +8215,7 @@
     },
     "/public/research/threads/content/user": {
       "get": {
-        "description": "\nRetrieve Threads content from a specific user.\n\nThis endpoint is used to fetch posts from a target Threads user by username.\nIt is useful for monitoring, reviewing, or analyzing content from a specific account.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- username (string) — The target Threads username\n- nextToken (string, optional) — Token for retrieving the next page of results\n\nResponse:\n- Returns an array of Threads content objects from the specified user\n- Includes content details such as id, text, media, and publish timestamp\n- May include nextToken for pagination\n",
+        "description": "\nRetrieve Threads content from a specific user.\n\nThis endpoint is used to fetch posts from a target Threads user by username.\nIt is useful for monitoring, reviewing, or analyzing content from a specific account.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- username (string) — The target Threads username\n- nextToken (string, optional) — Token for retrieving the next page of results\n\nResponse:\n- Returns an array of Threads content objects from the specified user\n- Includes content details such as id, text, media, and publish timestamp\n- additionalInfo has isReply, parentId, and rootId, as in Search Content Threads\n- May include nextToken for pagination\n",
         "operationId": "ResearchController_searchContentUserThreads",
         "parameters": [
           {
@@ -8262,6 +8267,11 @@
                         }
                       ],
                       "url": "https://www.threads.com/@meta/post/DYZ80_hDVCA",
+                      "additionalInfo": {
+                        "isReply": false,
+                        "parentId": "",
+                        "rootId": ""
+                      },
                       "createdAt": "2026-05-16T16:00:41.000Z"
                     }
                   ],
@@ -8286,7 +8296,7 @@
     },
     "/public/research/threads/content": {
       "get": {
-        "description": "\nFind a public Threads post from its link.\n\nThis endpoint turns a post link such as https://www.threads.com/@username/post/{shortcode} into the Threads post, so its id can be used right away, for example as contentId in Create Comment to reply to it.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- url (string) — The link of the Threads post\n\nHow it works:\n- Repliz lists the recent posts of the username in the link and returns the one with the same shortcode\n- Works for the main posts of public profiles with at least 100 followers, as Threads allows\n- Replies, posts of private or smaller profiles, and posts older than the latest 1,000 return 404\n\nResponse:\n- Returns one Threads content object with id, text, media, owner, url, and publish timestamp\n",
+        "description": "\nFind a public Threads post from its link.\n\nThis endpoint turns a post link such as https://www.threads.com/@username/post/{shortcode} into the Threads post, so its id can be used right away, for example as contentId in Create Comment to reply to it.\n\nParameters:\n- accountId (string) — The connected Threads account identifier\n- url (string) — The link of the Threads post\n\nHow it works:\n- Repliz lists the recent posts of the username in the link and returns the one with the same shortcode\n- Works for the main posts of public profiles with at least 100 followers, as Threads allows\n- Replies, posts of private or smaller profiles, and posts older than the latest 1,000 return 404\n\nResponse:\n- Returns one Threads content object with id, text, media, owner, url, additionalInfo, and publish timestamp\n",
         "operationId": "ResearchController_getContentUrlThreads",
         "parameters": [
           {
@@ -8333,6 +8343,11 @@
                     }
                   ],
                   "url": "https://www.threads.com/@meta/post/DYZ80_hDVCA",
+                  "additionalInfo": {
+                    "isReply": false,
+                    "parentId": "",
+                    "rootId": ""
+                  },
                   "createdAt": "2026-05-16T16:00:41.000Z"
                 }
               }
@@ -8363,6 +8378,82 @@
         },
         "security": [{ "basic": [] }, { "bearer": [] }],
         "summary": "API Get Content Threads by URL",
+        "tags": ["API Research (Gold+)"]
+      }
+    },
+    "/public/research/threads/content/{contentId}": {
+      "get": {
+        "description": "\nGet one public Threads post from its id.\n\nThis endpoint is used to read the post a reply answers: when a post from the Research API has additionalInfo.isReply true, pass its additionalInfo.parentId (the post it answers) or additionalInfo.rootId (the first post of the thread) as contentId.\n\nParameters:\n- contentId (string) — The Threads post id\n- accountId (string) — The connected Threads account identifier\n\nResponse:\n- Returns one Threads content object with id, text, media, owner, url, additionalInfo, and publish timestamp\n- A post Threads can't show to the account, for example a deleted one, fails with Threads' own error\n",
+        "operationId": "ResearchController_getContentThreads",
+        "parameters": [
+          {
+            "name": "contentId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the Threads post: the `id` of a post from the Research API, or the `additionalInfo.parentId` or `additionalInfo.rootId` of a reply.",
+            "schema": { "example": "18439214386190993", "type": "string" }
+          },
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "query",
+            "description": "ID of a connected Threads account, the `_id` from Get Account. The lookup runs with its access.",
+            "schema": {
+              "example": "680affa5ce12f2f72916f67e",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "18064773218402915",
+                  "title": "",
+                  "description": "Siapa yang malam ini masih kerja?",
+                  "topic": "Kerja",
+                  "type": "text",
+                  "owner": {
+                    "id": "",
+                    "name": "replizofficial",
+                    "picture": "https://scontent.cdninstagram.com/v/t51.82787-19/551871521_17926195818103788_5244672897793476443_n.jpg"
+                  },
+                  "medias": [],
+                  "url": "https://www.threads.com/@replizofficial/post/DTF5xYzEshK",
+                  "additionalInfo": {
+                    "isReply": true,
+                    "parentId": "17921836450081276",
+                    "rootId": "17921836450081276"
+                  },
+                  "createdAt": "2026-01-04T14:32:07.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 400,
+                  "message": "contentId must be a Threads post id like 18439214386190993"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": { "code": 404, "message": "content not found" }
+              }
+            }
+          }
+        },
+        "security": [{ "basic": [] }, { "bearer": [] }],
+        "summary": "API Get Content Threads by ID",
         "tags": ["API Research (Gold+)"]
       }
     },

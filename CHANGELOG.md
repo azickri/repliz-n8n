@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Research**: new operation `Get Threads Content by ID` (Gold+), which returns one Threads post from its `Content ID`, for example the post a reply answers. The ID is numbers only; for a post link, use `Get Threads Content by URL`. A post Threads doesn't let the account read, such as a deleted one, returns the error from Threads.
+- **Repliz Research**: Threads posts have `additionalInfo` { `isReply`, `parentId`, `rootId` } in `Search Threads Content by Keyword`, `Search Threads Content by User`, `Get Threads Content by URL` and `Get Threads Content by ID`. `parentId` is the post it answers and `rootId` the first post of the thread; on a post that isn't a reply, `isReply` is `false` and both IDs are empty.
+- Updated `api.json` with `GET /public/research/threads/content/{contentId}` and `additionalInfo` in the Threads research examples.
+
 - **Repliz Research**: new operations `Search Instagram Content by User` and `Search Instagram User` (Gold+). `Search Instagram Content by User` lists the posts of another Instagram account by `Username` (with or without `@`), up to 30 per page, newest first, with caption, type (`image`, `video` or `album`), media, owner, link, like and comment count and publish time; pass the `nextToken` of the response to `Next Token` for the next page, empty on the last page. `Search Instagram User` returns the profile: `name`, `username`, `picture`, `biography`, `website` and `statistic` { `follower`, `following`, `media` }. `Account ID` is a connected Instagram account with Music & Research turned on (`Authorize Music & Research` and `Connect Music & Research` in Repliz Account Instagram), otherwise it fails with `400` `turn on music and research for this instagram account first`. They use Instagram Business Discovery, so only Business and Creator accounts can be looked up; personal and private accounts return the error from Instagram.
 - Updated `api.json` with `GET /public/research/instagram/content/user` and `GET /public/research/instagram/user`.
 

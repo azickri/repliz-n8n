@@ -42,6 +42,13 @@ export class ReplizResearch implements INodeType {
         noDataExpression: true,
         options: [
           {
+            name: 'Get Threads Content by ID',
+            value: 'getThreadsContentById',
+            description:
+              'Get one Threads post from its ID, for example the post a reply answers',
+            action: 'Get Threads content by ID',
+          },
+          {
             name: 'Get Threads Content by URL',
             value: 'getThreadsContentByUrl',
             description:
@@ -146,6 +153,7 @@ export class ReplizResearch implements INodeType {
         displayOptions: {
           show: {
             operation: [
+              'getThreadsContentById',
               'getThreadsContentByUrl',
               'searchThreadsContent',
               'searchThreadsContentByUser',
@@ -156,6 +164,18 @@ export class ReplizResearch implements INodeType {
         default: '',
         description:
           'The ID of your connected Threads account used to perform the research',
+      },
+      // Get Threads Content by ID
+      {
+        displayName: 'Content ID',
+        name: 'contentId',
+        type: 'string',
+        required: true,
+        displayOptions: { show: { operation: ['getThreadsContentById'] } },
+        default: '',
+        placeholder: 'e.g. 18439214386190993',
+        description:
+          'The ID of the Threads post, numbers only: the ID of a post from the other Threads operations, or the additionalInfo.parentId or additionalInfo.rootId of a reply. The code in a post link is not its ID.',
       },
       // Get Threads Content by URL
       {
@@ -438,7 +458,16 @@ export class ReplizResearch implements INodeType {
         const accountId = this.getNodeParameter('accountId', i, '') as string;
         let responseData: any;
 
-        if (operation === 'getThreadsContentByUrl') {
+        if (operation === 'getThreadsContentById') {
+          const contentId = String(this.getNodeParameter('contentId', i)).trim();
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            `/public/research/threads/content/${encodeURIComponent(contentId)}`,
+            {},
+            { accountId },
+          );
+        } else if (operation === 'getThreadsContentByUrl') {
           const url = this.getNodeParameter('url', i) as string;
           responseData = await replizApiRequest.call(
             this,
