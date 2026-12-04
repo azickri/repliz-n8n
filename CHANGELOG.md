@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Report**: `Retry` has an optional `Reply Text`, sent instead of the reply of the automation, exactly as written (no AI, no spintax), for example a shorter reply after the platform turned one down for being too long. It works on `reply`, `mention`, `message`, `chat` and `story` reports, also when their automation is gone; a `delete` or `like` report returns `400` `this report has no reply text to edit`. The automation itself isn't changed.
+- **Repliz Report**: `Retry` without `Reply Text` now follows the automation as it is set up now for `text` and `keyword` replies too: the text as it is now is sent and a keyword is matched again (the text of the failed attempt when nothing matches anymore). Before, the failed text was sent again, so a reply that was too long kept failing after the automation was changed. A `chat` report still sends the failed text again. When the post and the account no longer have that automation, it returns `400` `automation not found` (before: nothing happened).
+- Updated `api.json` with `text` on `PUT /public/report/{reportId}/retry` (`BodyRetryReportDTO`).
+
 - **Repliz Research**: new operation `Get Threads Content by ID` (Gold+), which returns one Threads post from its `Content ID`, for example the post a reply answers. The ID is numbers only; for a post link, use `Get Threads Content by URL`. A post Threads doesn't let the account read, such as a deleted one, returns the error from Threads.
 - **Repliz Research**: Threads posts have `additionalInfo` { `isReply`, `parentId`, `rootId` } in `Search Threads Content by Keyword`, `Search Threads Content by User`, `Get Threads Content by URL` and `Get Threads Content by ID`. `parentId` is the post it answers and `rootId` the first post of the thread; on a post that isn't a reply, `isReply` is `false` and both IDs are empty.
 - Updated `api.json` with `GET /public/research/threads/content/{contentId}` and `additionalInfo` in the Threads research examples.

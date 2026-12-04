@@ -103,7 +103,7 @@ Instagram operations (they run with Music & Research, so turn it on for the Inst
 TikTok operations (they run through TikWM, so save your TikWM API key in Repliz under Setting → TikWM key first): Search TikTok Hashtags, Search TikTok Videos (with publish time and sort filters), Search TikTok Photo Posts, Search TikTok Content by User, List TikTok Comments, List TikTok Comment Replies.
 
 **Repliz Report** `Gold+`
-View and retry background job execution reports. Operations: Get All, Get, Retry.
+View and retry background job execution reports. Operations: Get All, Get, Retry. Retry runs the automation again with its current settings, or sends your own `Reply Text` instead.
 
 ---
 

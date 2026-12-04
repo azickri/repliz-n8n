@@ -8920,7 +8920,7 @@
     },
     "/public/report/{reportId}/retry": {
       "put": {
-        "description": "\nRetry a failed automation report.\n\nThis endpoint is used to re-execute an automation that previously failed.\nIt creates a new execution attempt using the original automation configuration.\n\nParameters:\n- reportId (string) — The unique identifier of the report\n\nResponse:\n- No content is returned on success (204 No Content)\n",
+        "description": "\nRetry a failed automation report.\n\nThis endpoint runs the automation again on the same comment or message, with the current settings of the automation:\na text reply uses the text as it is now, a keyword reply is matched again, and an AI reply is written again.\nSend text to send your own reply instead, exactly as written.\n\nParameters:\n- reportId (string) — The unique identifier of the report\n- text (string, optional) — The reply to send instead of the automation reply\n\nResponse:\n- No content is returned on success (204 No Content)\n",
         "operationId": "ReportController_retryReport",
         "parameters": [
           {
@@ -8934,6 +8934,14 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BodyRetryReportDTO" }
+            }
+          }
+        },
         "responses": {
           "204": { "description": "" },
           "404": {
@@ -16639,6 +16647,17 @@
           }
         },
         "required": ["isActive", "questions", "links"]
+      },
+      "BodyRetryReportDTO": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "Thank you, we have sent the details to your DM.",
+            "maxLength": 10000,
+            "description": "Sends this text instead of the reply of the automation, exactly as written: the AI and spintax are skipped. For `reply`, `mention`, `message`, `chat`, and `story` reports. When left out, the automation runs again with its current settings."
+          }
+        }
       }
     }
   }

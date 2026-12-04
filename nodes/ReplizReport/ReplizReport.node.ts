@@ -23,7 +23,7 @@ export class ReplizReport implements INodeType {
 				options: [
 					{ name: 'Get All', value: 'getAll', description: 'Retrieve background job reports', action: 'Get all reports' },
 					{ name: 'Get', value: 'get', description: 'Retrieve details of a specific report', action: 'Get a report' },
-					{ name: 'Retry', value: 'retry', description: 'Retry execution of a failed report (a link reminder, isFollowUp true, or an email or phone question, isInput true, cannot be retried)', action: 'Retry a report' },
+					{ name: 'Retry', value: 'retry', description: 'Run the automation of a failed report again with its current settings, or send your own Reply Text instead (a link reminder, isFollowUp true, or an email or phone question, isInput true, cannot be retried)', action: 'Retry a report' },
 				],
 				default: 'getAll',
 			},
@@ -46,6 +46,8 @@ export class ReplizReport implements INodeType {
 			},
 			// Get / Retry
 			{ displayName: 'Report ID', name: 'reportId', type: 'string', required: true, displayOptions: { show: { operation: ['get', 'retry'] } }, default: '', description: 'The unique identifier of the report' },
+			// Retry
+			{ displayName: 'Reply Text', name: 'text', type: 'string', typeOptions: { rows: 3 }, displayOptions: { show: { operation: ['retry'] } }, default: '', description: 'Sent instead of the reply of the automation, exactly as written (no AI, no spintax), for example a shorter reply after the platform turned one down for being too long. Leave empty to run the automation again with its current settings. Not for delete and like reports.' },
 		],
 	};
 
@@ -79,7 +81,8 @@ export class ReplizReport implements INodeType {
 					responseData = await replizApiRequest.call(this, 'GET', `/public/report/${reportId}`);
 				} else if (operation === 'retry') {
 					const reportId = this.getNodeParameter('reportId', i) as string;
-					responseData = await replizApiRequest.call(this, 'PUT', `/public/report/${reportId}/retry`);
+					const text = (this.getNodeParameter('text', i, '') as string).trim();
+					responseData = await replizApiRequest.call(this, 'PUT', `/public/report/${reportId}/retry`, text ? { text } : {});
 				}
 
 				returnData.push(...this.helpers.returnJsonArray(responseData));
