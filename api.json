@@ -15230,7 +15230,7 @@
           "isAiGenerated": {
             "type": "boolean",
             "example": false,
-            "description": "TikTok `video`, YouTube `video`, Facebook `reel`, Pinterest, and Threads. Declares that the post was made or changed with AI, with each platform own label. On Threads it labels the post and every reply of the thread. Default `false`."
+            "description": "TikTok `video`, YouTube `video`, Facebook `reel`, Pinterest, Threads, and Instagram. Declares that the post was made or changed with AI, with each platform own label. On Threads it labels the post and every reply of the thread. On an Instagram `album` it labels the carousel, not each item. Default `false`."
           },
           "isDraft": {
             "type": "boolean",

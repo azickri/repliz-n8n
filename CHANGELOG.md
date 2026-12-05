@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: `isAiGenerated` in `Additional Info` now also labels Instagram posts of every type (`image`, `video`, `reel`, `album`, `story`) with Instagram's AI info label. On an `album` it labels the carousel, not each item.
+- Updated `api.json` with the new `isAiGenerated` description.
+
 - **Repliz Report**: `Retry` has an optional `Reply Text`, sent instead of the reply of the automation, exactly as written (no AI, no spintax), for example a shorter reply after the platform turned one down for being too long. It works on `reply`, `mention`, `message`, `chat` and `story` reports, also when their automation is gone; a `delete` or `like` report returns `400` `this report has no reply text to edit`. The automation itself isn't changed.
 - **Repliz Report**: `Retry` without `Reply Text` now follows the automation as it is set up now for `text` and `keyword` replies too: the text as it is now is sent and a keyword is matched again (the text of the failed attempt when nothing matches anymore). Before, the failed text was sent again, so a reply that was too long kept failing after the automation was changed. A `chat` report still sends the failed text again. When the post and the account no longer have that automation, it returns `400` `automation not found` (before: nothing happened).
 - Updated `api.json` with `text` on `PUT /public/report/{reportId}/retry` (`BodyRetryReportDTO`).
