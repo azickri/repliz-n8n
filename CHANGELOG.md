@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Comment**: new operation `Get Thread`, which returns what a reply inside another comment answers, read live from the platform, one item per comment, oldest first. On Facebook, Instagram, TikTok and LinkedIn: the parent comment, then the replies under it posted before this comment (up to 50). On Threads: the chain of replies above it, up to 10 levels. Each item has `isOwner` (written by the connected account), and `commentId` and `status` when that comment is also stored in Repliz. A comment on the post itself returns nothing.
+- **Repliz Comment**: a reply inside another comment has `comment.parentId` in `Get All`, `Get` and the `comment` webhook event. Comments stored before this change don't have it.
+- **Repliz Comment**: `Reply` on a comment with `parentId` now posts under the parent comment on Facebook, Instagram, TikTok and LinkedIn, where replies are one level deep; on Threads it still answers the comment itself.
+- Updated `api.json` with `GET /public/comment/{commentId}/thread` and the `parentId` notes on `GET /public/comment` and `POST /public/comment/{commentId}`.
+
 - **Repliz Schedule**: `isAiGenerated` in `Additional Info` now also labels Instagram posts of every type (`image`, `video`, `reel`, `album`, `story`) with Instagram's AI info label. On an `album` it labels the carousel, not each item.
 - Updated `api.json` with the new `isAiGenerated` description.
 

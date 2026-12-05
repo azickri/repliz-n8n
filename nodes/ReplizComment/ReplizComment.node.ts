@@ -23,6 +23,7 @@ export class ReplizComment implements INodeType {
 				options: [
 					{ name: 'Get All', value: 'getAll', description: 'Retrieve all stored comments', action: 'Get all comments' },
 					{ name: 'Get', value: 'get', description: 'Retrieve detailed info of a specific comment', action: 'Get a comment' },
+					{ name: 'Get Thread', value: 'getThread', description: 'Retrieve what a reply inside another comment answers: the parent comment and earlier replies, read live from the platform', action: 'Get a comment thread' },
 					{ name: 'Delete', value: 'delete', description: 'Delete a comment from the platform. A Threads mention can\'t be deleted (400).', action: 'Delete a comment' },
 					{ name: 'Reply', value: 'reply', description: 'Send a reply to a stored comment on the original platform', action: 'Reply to comment' },
 					{ name: 'Update Status', value: 'updateStatus', description: 'Update comment status (pending, resolved, ignored)', action: 'Update comment status' },
@@ -101,7 +102,7 @@ export class ReplizComment implements INodeType {
 				name: 'commentId',
 				type: 'string',
 				required: true,
-				displayOptions: { show: { operation: ['get', 'delete', 'reply', 'updateStatus'] } },
+				displayOptions: { show: { operation: ['get', 'getThread', 'delete', 'reply', 'updateStatus'] } },
 				default: '',
 				description: 'The unique identifier of the comment',
 			},
@@ -188,6 +189,10 @@ export class ReplizComment implements INodeType {
 				} else if (operation === 'get') {
 					const commentId = this.getNodeParameter('commentId', i) as string;
 					responseData = await replizApiRequest.call(this, 'GET', `/public/comment/${commentId}`);
+				} else if (operation === 'getThread') {
+					const commentId = this.getNodeParameter('commentId', i) as string;
+					const res = await replizApiRequest.call(this, 'GET', `/public/comment/${commentId}/thread`);
+					responseData = res.docs || [];
 				} else if (operation === 'delete') {
 					const commentId = this.getNodeParameter('commentId', i) as string;
 					responseData = await replizApiRequest.call(this, 'DELETE', `/public/comment/${commentId}`);

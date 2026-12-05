@@ -1209,7 +1209,7 @@
     },
     "/public/comment": {
       "get": {
-        "description": "\nRetrieve a list of comments stored in the system.\n\nThis endpoint is used to fetch comments that have been collected and stored in Repliz (previously known as queue).\nIt includes comments from various platforms that are ready for management, moderation, or automation.\nThreads posts that mention the account are listed too, with `type: mention`. Filter them with `type`.\n\nResponse:\n- Returns an array of comment objects\n- Each comment includes id, platform, content, status, and timestamp\n",
+        "description": "\nRetrieve a list of comments stored in the system.\n\nThis endpoint is used to fetch comments that have been collected and stored in Repliz (previously known as queue).\nIt includes comments from various platforms that are ready for management, moderation, or automation.\nThreads posts that mention the account are listed too, with `type: mention`. Filter them with `type`.\nA reply inside another comment has `comment.parentId`, the platform ID of the comment it answers. Read what came before it with Get Comment Thread.\n\nResponse:\n- Returns an array of comment objects\n- Each comment includes id, platform, content, status, and timestamp\n",
         "operationId": "CommentController_getComment",
         "parameters": [
           {
@@ -1455,7 +1455,7 @@
         "tags": ["API Comment (Standard+)"]
       },
       "post": {
-        "description": "\nSend a reply to a stored comment.\n\nThis endpoint is used to respond to a comment that exists in the system.\nThe reply will be sent to the original platform where the comment was created.\n\nParameters:\n- commentId (string) — The unique identifier of the comment\n- image (object, optional) — Image sent along with the text, same format as image on send chat message. Supported on Facebook, Threads, TikTok, LinkedIn and X (Twitter), ignored on other platforms\n\nResponse:\n- Returns the created reply object\n- Includes id, message, and timestamp\n",
+        "description": "\nSend a reply to a stored comment.\n\nThis endpoint is used to respond to a comment that exists in the system.\nThe reply will be sent to the original platform where the comment was created.\nWhen the comment is a reply inside another comment (it has `comment.parentId`), the reply goes under the parent comment on Facebook, Instagram, TikTok and LinkedIn, where replies are one level deep. On Threads it answers the comment itself.\n\nParameters:\n- commentId (string) — The unique identifier of the comment\n- image (object, optional) — Image sent along with the text, same format as image on send chat message. Supported on Facebook, Threads, TikTok, LinkedIn and X (Twitter), ignored on other platforms\n\nResponse:\n- Returns the created reply object\n- Includes id, message, and timestamp\n",
         "operationId": "CommentController_replyComment",
         "parameters": [
           {
@@ -1527,6 +1527,82 @@
         },
         "security": [{ "basic": [] }, { "bearer": [] }],
         "summary": "API Remove Comment",
+        "tags": ["API Comment (Standard+)"]
+      }
+    },
+    "/public/comment/{commentId}/thread": {
+      "get": {
+        "description": "\nRetrieve the comments this stored comment answers, read live from the platform.\n\nA comment with `comment.parentId` is a reply inside another comment. This endpoint returns what came before it, oldest first:\n- Facebook, Instagram, TikTok and LinkedIn: the parent comment, then the replies under it that were posted before this comment (up to 50)\n- Threads: the chain of replies above this comment, up to 10 levels, starting from the reply on the post\n\nA comment without `parentId` returns an empty list.\n\nParameters:\n- commentId (string) — The unique identifier of the comment\n\nResponse:\n- docs: comment objects, each with isOwner (written by the connected account), commentId and status (the comment stored in Repliz, null when it isn't stored)\n",
+        "operationId": "CommentController_threadComment",
+        "parameters": [
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the comment in Repliz, the `_id` from Get Comment. This isn't the platform's comment ID.",
+            "schema": {
+              "example": "680affa5ce12f2f72916f67e",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": {
+                  "docs": [
+                    {
+                      "id": "916614914406921_4314529628863505",
+                      "type": "text",
+                      "text": "Berapa harganya kak?",
+                      "owner": {
+                        "id": "6793729447315239",
+                        "name": "Shika",
+                        "picture": "https://platform-lookaside.fbsbx.com/platform/profilepic/?psid=6793729447315239&height=50&width=50"
+                      },
+                      "medias": [],
+                      "createdAt": "2026-03-10T09:37:16.000Z",
+                      "likeCount": 0,
+                      "hasReplies": true,
+                      "isOwner": false,
+                      "commentId": "69afe793cb043c8192dcc3c7",
+                      "status": "resolved"
+                    },
+                    {
+                      "id": "916614914406921_1677536300098026",
+                      "type": "text",
+                      "text": "Harganya 50 ribu kak",
+                      "owner": {
+                        "id": "113958387982006",
+                        "name": "Halaman ke 3",
+                        "picture": "https://scontent.fbdo9-1.fna.fbcdn.net/v/t39.30808-1/281663458_113958441315334_1415485917550317746_n.png"
+                      },
+                      "medias": [],
+                      "createdAt": "2026-03-10T09:45:02.000Z",
+                      "likeCount": 0,
+                      "hasReplies": false,
+                      "isOwner": true,
+                      "commentId": null,
+                      "status": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "example": { "code": 404, "message": "comment not found" }
+              }
+            }
+          }
+        },
+        "security": [{ "basic": [] }, { "bearer": [] }],
+        "summary": "API Get Comment Thread",
         "tags": ["API Comment (Standard+)"]
       }
     },
