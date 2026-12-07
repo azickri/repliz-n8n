@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Content**: `Get All` takes `Content Type` `reply` on Threads accounts, to list the replies the account wrote, on its own posts and on other people's. Every Threads item in `Get All` and `Get` has `additionalInfo` { `isReply`, `parentId`, `rootId` }; pass `parentId` to Repliz Research `Get Threads Content by ID` to read the post a reply answers. `Content Type` `story` on an account that isn't Instagram, or `reply` on one that isn't Threads, now returns `400` (before, it was ignored).
+- Updated `api.json` with the new `type` description on `GET /public/content`.
+
 - **Repliz Comment**: new operation `Get Thread`, which returns what a reply inside another comment answers, read live from the platform, one item per comment, oldest first. On Facebook, Instagram, TikTok and LinkedIn: the parent comment, then the replies under it posted before this comment (up to 50). On Threads: the chain of replies above it, up to 10 levels. Each item has `isOwner` (written by the connected account), and `commentId` and `status` when that comment is also stored in Repliz. A comment on the post itself returns nothing.
 - **Repliz Comment**: a reply inside another comment has `comment.parentId` in `Get All`, `Get` and the `comment` webhook event. Comments stored before this change don't have it.
 - **Repliz Comment**: `Reply` on a comment with `parentId` now posts under the parent comment on Facebook, Instagram, TikTok and LinkedIn, where replies are one level deep; on Threads it still answers the comment itself.

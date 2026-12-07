@@ -6291,7 +6291,7 @@
     },
     "/public/content": {
       "get": {
-        "description": "\nRetrieve a list of content directly from connected platforms such as YouTube, Instagram, Facebook, TikTok, Threads and LinkedIn.\n\nThis endpoint is used to fetch available content (e.g. posts, videos, media) along with basic information such as title, caption, and publish date.\nIt is typically used for displaying content lists or selecting content for further operations.\n\nResponse:\n- Returns an array of content objects\n- Each content includes id, platform, title/caption, and publish timestamp\n",
+        "description": "\nRetrieve a list of content directly from connected platforms such as YouTube, Instagram, Facebook, TikTok, Threads and LinkedIn.\n\nThis endpoint is used to fetch available content (e.g. posts, videos, media) along with basic information such as title, caption, and publish date.\nIt is typically used for displaying content lists or selecting content for further operations.\n\nResponse:\n- Returns an array of content objects\n- Each content includes id, platform, title/caption, and publish timestamp\n\nX (Twitter) is read live, without a cache, and costs 1 X credit per request (each page is a request). A request that fails or returns no content costs nothing. Without enough X credit the request is refused with 400.\n\nThreads: type reply lists the replies the account wrote, on its own posts and on posts by other people. Every Threads item has additionalInfo with isReply, parentId (the post it answers) and rootId (the first post of the thread); on posts isReply is false and both ids are empty. To read the post a reply answers, pass parentId or rootId to Get Threads Content by ID of the Research API.\n",
         "operationId": "ContentController_getContent",
         "parameters": [
           {
@@ -6328,11 +6328,11 @@
             "name": "type",
             "required": false,
             "in": "query",
-            "description": "Instagram only: `media` for posts (the default) or `story` for the stories that are still live.",
+            "description": "Instagram: `media` for posts (the default) or `story` for the stories that are still live. Threads: `media` for posts (the default) or `reply` for the replies the account wrote, on its own posts and on posts by other people. `story` on an account that is not Instagram, or `reply` on an account that is not Threads, is refused with 400.",
             "schema": {
               "example": "media",
               "type": "string",
-              "enum": ["media", "story"]
+              "enum": ["media", "story", "reply"]
             }
           }
         ],
