@@ -187,7 +187,7 @@ export class ReplizSchedule implements INodeType {
         type: 'string',
         displayOptions: { show: { operation: ['create', 'update'] } },
         default: '',
-        description: 'Optional title for the post (used by YouTube videos, as the Pinterest pin title, and as the title of a LinkedIn Document, where it is required; max 100 characters)',
+        description: 'Optional title for the post (used by YouTube videos, as the Pinterest pin title, as the title of a LinkedIn Document, and as the name of a Google Business Profile event or offer, where it is required; max 100 characters)',
       },
       {
         displayName: 'Description / Caption',
@@ -451,6 +451,143 @@ export class ReplizSchedule implements INodeType {
           'Specifically applies to WhatsApp, Telegram and Pinterest schedules. The channel, group or board to post to, as returned by Repliz Addon > Get WhatsApp Channels / Get Telegram Channels / Get Pinterest Boards: { "id": "...", "name": "...", "picture": "...", "type": "channel"|"group"|"board" }. "type" is required for Telegram and Pinterest. Sent as additionalInfo.channel. Leave {} to post as WhatsApp Status / Telegram Story; Pinterest always needs a board.',
       },
       {
+        displayName: 'Business Post Type (Google Business Profile)',
+        name: 'googleBusinessPostType',
+        type: 'options',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+          },
+        },
+        options: [
+          { name: 'Update', value: 'standard' },
+          { name: 'Event', value: 'event' },
+          { name: 'Offer', value: 'offer' },
+        ],
+        default: 'standard',
+        description:
+          'The kind of Google Business Profile post: an update, an event or an offer. Specifically applies to Google Business Profile schedules with post type text or image (one photo). An update needs Description, up to 1,500 characters. An event or offer needs Title as its name, and Event Start and Event End. Sent as additionalInfo.postType.',
+      },
+      {
+        displayName: 'Event Start (Google Business Profile)',
+        name: 'googleBusinessStartAt',
+        type: 'string',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['event', 'offer'],
+          },
+        },
+        default: '',
+        placeholder: '2026-12-20T08:00',
+        description:
+          'When the event or offer starts, as YYYY-MM-DDTHH:mm in the local time of the business, with no time zone. Sent as additionalInfo.event.startAt.',
+      },
+      {
+        displayName: 'Event End (Google Business Profile)',
+        name: 'googleBusinessEndAt',
+        type: 'string',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['event', 'offer'],
+          },
+        },
+        default: '',
+        placeholder: '2026-12-20T16:00',
+        description:
+          'When the event or offer ends, in the same format, after Event Start. Sent as additionalInfo.event.endAt.',
+      },
+      {
+        displayName: 'Offer Coupon Code (Google Business Profile)',
+        name: 'googleBusinessCouponCode',
+        type: 'string',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['offer'],
+          },
+        },
+        default: '',
+        placeholder: 'HEMAT20',
+        description: 'Optional coupon code shown with the offer. Sent as additionalInfo.offer.couponCode.',
+      },
+      {
+        displayName: 'Offer Redeem URL (Google Business Profile)',
+        name: 'googleBusinessRedeemUrl',
+        type: 'string',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['offer'],
+          },
+        },
+        default: '',
+        placeholder: 'https://example.com/promo',
+        description:
+          'Optional link where the offer can be redeemed online. Sent as additionalInfo.offer.redeemUrl.',
+      },
+      {
+        displayName: 'Offer Terms (Google Business Profile)',
+        name: 'googleBusinessTerms',
+        type: 'string',
+        typeOptions: { rows: 3 },
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['offer'],
+          },
+        },
+        default: '',
+        description: 'Optional terms and conditions of the offer. Sent as additionalInfo.offer.terms.',
+      },
+      {
+        displayName: 'Button (Google Business Profile)',
+        name: 'googleBusinessButtonType',
+        type: 'options',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['standard', 'event'],
+          },
+        },
+        options: [
+          { name: 'None', value: '' },
+          { name: 'Book', value: 'book' },
+          { name: 'Order Online', value: 'order' },
+          { name: 'Buy', value: 'shop' },
+          { name: 'Learn More', value: 'learn_more' },
+          { name: 'Sign Up', value: 'sign_up' },
+          { name: 'Call Now', value: 'call' },
+        ],
+        default: '',
+        description:
+          'A button under a Google Business Profile update or event (an offer has none). Call Now calls the phone number of the Business Profile; the others open Button URL. Sent as additionalInfo.button.type.',
+      },
+      {
+        displayName: 'Button URL (Google Business Profile)',
+        name: 'googleBusinessButtonUrl',
+        type: 'string',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image'],
+            googleBusinessPostType: ['standard', 'event'],
+            googleBusinessButtonType: ['book', 'order', 'shop', 'learn_more', 'sign_up'],
+          },
+        },
+        default: '',
+        placeholder: 'https://example.com',
+        description: 'The page the button opens. Sent as additionalInfo.button.url.',
+      },
+      {
         displayName: 'Template ID',
         name: 'templateId',
         type: 'string',
@@ -484,7 +621,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Google Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -696,6 +833,46 @@ export class ReplizSchedule implements INodeType {
                 picture: channel.picture || '',
                 type: channelType,
               };
+            }
+          }
+
+          if (['text', 'image'].includes(type)) {
+            const googleBusinessPostType = this.getNodeParameter(
+              'googleBusinessPostType',
+              i,
+              'standard',
+            ) as string;
+            const readText = (name: string) =>
+              String(this.getNodeParameter(name, i, '') || '').trim();
+
+            if (googleBusinessPostType !== 'standard') {
+              additionalInfo.postType = googleBusinessPostType;
+              const startAt = readText('googleBusinessStartAt');
+              const endAt = readText('googleBusinessEndAt');
+              if (startAt || endAt) additionalInfo.event = { startAt, endAt };
+            }
+
+            if (googleBusinessPostType === 'offer') {
+              const offer = {
+                couponCode: readText('googleBusinessCouponCode'),
+                redeemUrl: readText('googleBusinessRedeemUrl'),
+                terms: readText('googleBusinessTerms'),
+              };
+              if (offer.couponCode || offer.redeemUrl || offer.terms) {
+                additionalInfo.offer = offer;
+              }
+            } else {
+              const buttonType = this.getNodeParameter(
+                'googleBusinessButtonType',
+                i,
+                '',
+              ) as string;
+              if (buttonType) {
+                additionalInfo.button = {
+                  type: buttonType,
+                  url: buttonType === 'call' ? '' : readText('googleBusinessButtonUrl'),
+                };
+              }
             }
           }
 

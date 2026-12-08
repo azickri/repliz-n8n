@@ -76,6 +76,7 @@ export class ReplizAccount implements INodeType {
 							{ name: 'WhatsApp', value: 'whatsapp' },
 							{ name: 'Telegram', value: 'telegram' },
 							{ name: 'Pinterest', value: 'pinterest' },
+							{ name: 'Google Business Profile', value: 'google_business' },
 						],
 						default: [],
 						description: 'Filter by platform type',
