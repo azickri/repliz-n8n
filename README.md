@@ -48,6 +48,9 @@ Connect and authenticate Telegram accounts via QR code, including two-step verif
 **Repliz Account Pinterest** `Gold+`
 Connect and authenticate Pinterest accounts. Operations: Authorize, Connect, Reconnect. Boards are not separate accounts: pick one per schedule.
 
+**Repliz Account Google Business Profile** `Gold+`
+Connect Google Business Profile locations. Operations: Authorize, Get Locations, Exchange Token, Connect, Reconnect. Get Locations lists the verified locations the Google login manages, each with `id` and `accountId`; Connect takes both (`Location ID` and `Business Profile Account ID`), and each location becomes its own account.
+
 ---
 
 ### Comment & Chat

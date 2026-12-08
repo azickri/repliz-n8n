@@ -37,6 +37,7 @@
       "dist/nodes/ReplizAccountWhatsApp/ReplizAccountWhatsApp.node.js",
       "dist/nodes/ReplizAccountTelegram/ReplizAccountTelegram.node.js",
       "dist/nodes/ReplizAccountPinterest/ReplizAccountPinterest.node.js",
+      "dist/nodes/ReplizAccountGoogleBusiness/ReplizAccountGoogleBusiness.node.js",
       "dist/nodes/ReplizComment/ReplizComment.node.js",
       "dist/nodes/ReplizContact/ReplizContact.node.js",
       "dist/nodes/ReplizKnowledge/ReplizKnowledge.node.js",
