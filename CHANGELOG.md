@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: new fields `Poll Options (Instagram)` and `Poll With No End Date (Instagram)` put a poll in the caption of an Instagram `image`, `video`, `reel` or `album`, sent as `additionalInfo.poll`. One option per line, 2 to 4 options of 1 to 25 characters; the caption is the question, so `Description` is required. Instagram only takes a poll from an account with Music & Research turned on; on any other Instagram account the schedule fails when it is published. If Instagram publishes the post without the poll, the schedule has `pollErrorMessage`.
+- **Repliz Schedule**: a published schedule has `postUrl`, the link to the post on the platform, in `Get All` and `Get`. A story, a draft, and posts on WhatsApp and Telegram have none; on Instagram and Threads it is set a moment after the post is published.
+- **Repliz Content**: `Get Statistic` of an Instagram post has `poll` with the results of a poll in its caption: each option's `text` and `percentage` (0-1), `totalVotes` and `expiresAt`. It's `null` for a post without a poll, for a story, and on an account without Music & Research.
+- Updated `api.json` with `additionalInfo.poll` (`ScheduleAdditionalInfoPoll`), the poll example on `POST /public/schedule`, `postUrl` on `GET /public/schedule`, and `poll` on `GET /public/content/{contentId}/statistic`.
+
 - **Repliz Content**: `Get All` takes `Content Type` `reply` on Threads accounts, to list the replies the account wrote, on its own posts and on other people's. Every Threads item in `Get All` and `Get` has `additionalInfo` { `isReply`, `parentId`, `rootId` }; pass `parentId` to Repliz Research `Get Threads Content by ID` to read the post a reply answers. `Content Type` `story` on an account that isn't Instagram, or `reply` on one that isn't Threads, now returns `400` (before, it was ignored).
 - Updated `api.json` with the new `type` description on `GET /public/content`.
 

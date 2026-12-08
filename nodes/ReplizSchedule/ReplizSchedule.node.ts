@@ -363,6 +363,36 @@ export class ReplizSchedule implements INodeType {
           'Post the Reel as a trial reel, shown to non-followers first. Specifically applies to Instagram schedules with post type video. Manual: you share it with your followers from the Instagram app. Automatic (Performance): Instagram shares it with your followers if it performs well. Sent as additionalInfo.trialParams.graduationStrategy.',
       },
       {
+        displayName: 'Poll Options (Instagram)',
+        name: 'pollOptions',
+        type: 'string',
+        typeOptions: { rows: 4 },
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['image', 'video', 'reel', 'album'],
+          },
+        },
+        default: '',
+        placeholder: 'Espresso\nCold brew\nMatcha',
+        description:
+          'A poll under the caption, one option per line: 2 to 4 options, each 1 to 25 characters (an emoji counts as one). The caption is the question, so Description is required. Specifically applies to Instagram schedules with post type image, video, reel or album, of an account with Music & Research turned on: on any other Instagram account the schedule fails when it is published. Shows in the Instagram app only. Leave empty for no poll. Sent as additionalInfo.poll.options.',
+      },
+      {
+        displayName: 'Poll With No End Date (Instagram)',
+        name: 'pollIsDurationExtended',
+        type: 'boolean',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['image', 'video', 'reel', 'album'],
+          },
+        },
+        default: false,
+        description:
+          'Whether to keep the poll open with no end date. Off closes voting 3 days after the post is published. Sent as additionalInfo.poll.isDurationExtended.',
+      },
+      {
         displayName: 'Text Attachment (Threads)',
         name: 'textAttachment',
         type: 'string',
@@ -454,7 +484,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -596,6 +626,25 @@ export class ReplizSchedule implements INodeType {
               '',
             ) as string;
             additionalInfo.trialParams = { graduationStrategy };
+          }
+
+          if (['image', 'video', 'reel', 'album'].includes(type)) {
+            const pollOptions = String(
+              this.getNodeParameter('pollOptions', i, '') || '',
+            )
+              .split('\n')
+              .map((option) => option.trim())
+              .filter(Boolean);
+            if (pollOptions.length) {
+              additionalInfo.poll = {
+                options: pollOptions,
+                isDurationExtended: this.getNodeParameter(
+                  'pollIsDurationExtended',
+                  i,
+                  false,
+                ) as boolean,
+              };
+            }
           }
 
           if (type === 'text') {

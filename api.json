@@ -4087,7 +4087,7 @@
     },
     "/public/schedule": {
       "get": {
-        "description": "\nRetrieve a list of scheduled posts.\n\nThis endpoint is used to fetch all scheduled content that will be published to connected platforms.\nIt includes information such as scheduled time, content type, and current status.\n\nResponse:\n- Returns an array of schedule objects\n- Each schedule includes id, platform, type, scheduled time, and status\n",
+        "description": "\nRetrieve a list of scheduled posts.\n\nThis endpoint is used to fetch all scheduled content that will be published to connected platforms.\nIt includes information such as scheduled time, content type, and current status.\n\nResponse:\n- Returns an array of schedule objects\n- Each schedule includes id, platform, type, scheduled time, and status\n- A published schedule has postUrl, the link to the post on the platform\n",
         "operationId": "ScheduleController_getSchedule",
         "parameters": [
           {
@@ -4237,6 +4237,7 @@
                       "updatedAt": "2026-03-17T09:07:02.309Z",
                       "__v": 0,
                       "postId": "113958387982006_942538351814577",
+                      "postUrl": "https://www.facebook.com/113958387982006_942538351814577",
                       "account": {
                         "_id": "69686c4c41ec8ac5117c8929",
                         "generatedId": "113958387982006",
@@ -4273,6 +4274,7 @@
                       "updatedAt": "2026-02-13T00:39:29.538Z",
                       "__v": 0,
                       "postId": "113958387982006_916614914406921",
+                      "postUrl": "https://www.facebook.com/113958387982006_916614914406921",
                       "account": {
                         "_id": "69686c4c41ec8ac5117c8929",
                         "generatedId": "113958387982006",
@@ -5018,6 +5020,36 @@
                     "scheduleAt": "2026-10-28T06:06:24.150Z"
                   }
                 },
+                "additionalInfoPoll": {
+                  "summary": "Post with Poll (Instagram)",
+                  "value": {
+                    "title": "",
+                    "description": "Which one should we add to the menu?",
+                    "topic": "",
+                    "type": "image",
+                    "medias": [
+                      {
+                        "alt": "",
+                        "customThumbnail": false,
+                        "type": "image",
+                        "thumbnail": "",
+                        "url": "https://storage.repliz.com/image.jpg"
+                      }
+                    ],
+                    "meta": { "title": "", "description": "", "url": "" },
+                    "additionalInfo": {
+                      "isAiGenerated": false,
+                      "poll": {
+                        "options": ["Espresso", "Cold brew", "Matcha"],
+                        "isDurationExtended": false
+                      },
+                      "collaborators": []
+                    },
+                    "replies": [],
+                    "accountId": "680affa5ce12f2f72916f67e",
+                    "scheduleAt": "2026-10-28T06:06:24.150Z"
+                  }
+                },
                 "additionalInfoDraft": {
                   "summary": "Post as Draft (TikTok and Facebook)",
                   "value": {
@@ -5357,7 +5389,7 @@
     },
     "/public/schedule/{scheduleId}": {
       "get": {
-        "description": "\nRetrieve detailed information of a specific schedule.\n\nThis endpoint is used to get complete data of a scheduled post, including content, platform, and execution details.\n\nParameters:\n- scheduleId (string) — The unique identifier of the schedule\n\nResponse:\n- Returns a single schedule object with detailed information\n",
+        "description": "\nRetrieve detailed information of a specific schedule.\n\nThis endpoint is used to get complete data of a scheduled post, including content, platform, and execution details.\n\nParameters:\n- scheduleId (string) — The unique identifier of the schedule\n\nResponse:\n- Returns a single schedule object with detailed information\n- A published schedule has postUrl, the link to the post on the platform; a story, a draft and posts on WhatsApp and Telegram have none, and on Instagram and Threads it is set a moment after the post is published\n- pollErrorMessage is set when Instagram published the post without its poll\n",
         "operationId": "ScheduleController_getOneSchedule",
         "parameters": [
           {
@@ -6809,7 +6841,7 @@
     },
     "/public/content/{contentId}/statistic": {
       "get": {
-        "description": "\nRetrieve engagement statistics for a specific content directly from the platform.\n\nThis endpoint is used to fetch insight metrics such as likes, comments, shares, views, and other platform-specific engagement data.\nThe returned fields may vary depending on the platform (e.g. Instagram, TikTok, YouTube, etc).\n\nParameters:\n- contentId (string) — The unique identifier of the content\n\nResponse:\n- Returns a statistic object based on the platform\n- Includes engagement metrics such as like, comment, share, views, and other platform-specific fields\n\nFacebook also returns insight from the Page's read_insights permission: the post's views, reach (unique viewers), clicks, and reactions in total (reaction) and per type (reactions, such as like or love). insight is null when the Page hasn't granted read_insights; a Page connected before November 13, 2026 has to be reconnected once.\n\nFor a video or reel uploaded by the Page itself, insight.video holds its watch metrics (null for other posts and for videos shared from another Page): type (reel or video), length of the video, averageWatchTime and watchTime (all in seconds), and retention, the points from the start to the end of the video with the second and the fraction (percentage, 0-1) of plays still watching there, like TikTok's retention. A reel adds plays (including replays), replays and follows (follows from the reel); a video adds views (plays of at least 3 seconds) and completeViews (plays that reached 97% of the video).\n\nInstagram returns mediaProductType (FEED, REELS or STORY) and the metrics Instagram has for that type: FEED adds follows, profileVisits and profileActivity; REELS adds averageWatchTime and watchTime (in seconds) and skipRate (the percentage of views skipped in the first 3 seconds); STORY adds follows, profileVisits, profileActivity, replies and navigation, and has no like, comment or saved (always 0).\n\nLinkedIn posts of an organization also return impression, uniqueImpression, click, share and engagement (a 0-1 fraction), the organic totals since the post was published. Posts of a personal profile return like and comment only.\n\nPinterest returns mediaType and covers the last 90 days, except comment and reaction (lifetime). An image pin adds profileVisit and userFollow; a video pin adds videoView, videoStart, video10sView, videoCompleteView (views that reached 95%), averageWatchTime and watchTime (in seconds) instead.\n\nYouTube also returns insight from YouTube Analytics: the video's lifetime watch time (estimatedMinutesWatched, in minutes), average view duration (averageViewDuration, in seconds), average percentage viewed, subscribers gained and lost and shares, its daily views and watch time of the last 28 days (metrics), and its views per traffic source (trafficSources, such as YT_SEARCH, SHORTS or RELATED_VIDEO). The insight is cached for 6 hours. When YouTube Analytics fails, the request fails with YouTube's error instead of returning empty numbers.\n",
+        "description": "\nRetrieve engagement statistics for a specific content from the platform. The result is cached for 15 minutes per account and content, so a repeated call within 15 minutes returns the same numbers. X (Twitter) is the exception: it is read live on every call and costs 0.2 X credit per request; a request that fails costs nothing, and without enough X credit the request is refused with 400.\n\nThis endpoint is used to fetch insight metrics such as likes, comments, shares, views, and other platform-specific engagement data.\nThe returned fields may vary depending on the platform (e.g. Instagram, TikTok, YouTube, etc).\n\nParameters:\n- contentId (string) — The unique identifier of the content\n\nResponse:\n- Returns a statistic object based on the platform\n- Includes engagement metrics such as like, comment, share, views, and other platform-specific fields\n\nFacebook also returns insight from the Page's read_insights permission: the post's views, reach (unique viewers), clicks, and reactions in total (reaction) and per type (reactions, such as like or love). insight is null when the Page hasn't granted read_insights; a Page connected before November 13, 2026 has to be reconnected once.\n\nFor a video or reel uploaded by the Page itself, insight.video holds its watch metrics (null for other posts and for videos shared from another Page): type (reel or video), length of the video, averageWatchTime and watchTime (all in seconds), and retention, the points from the start to the end of the video with the second and the fraction (percentage, 0-1) of plays still watching there, like TikTok's retention. A reel adds plays (including replays), replays and follows (follows from the reel); a video adds views (plays of at least 3 seconds) and completeViews (plays that reached 97% of the video).\n\nInstagram returns mediaProductType (FEED, REELS or STORY) and the metrics Instagram has for that type: FEED adds follows, profileVisits and profileActivity; REELS adds averageWatchTime and watchTime (in seconds) and skipRate (the percentage of views skipped in the first 3 seconds); STORY adds follows, profileVisits, profileActivity, replies and navigation, and has no like, comment or saved (always 0).\n\nAn Instagram post with a poll in its caption has poll: options (text and percentage, a 0-1 fraction of the votes, in order), totalVotes and expiresAt (when voting closes, empty for a poll with no end date). poll is null for a post without a poll, for a STORY, and on an account without Music & Research, because Instagram only returns polls through it.\n\nLinkedIn posts of an organization also return impression, uniqueImpression, click, share and engagement (a 0-1 fraction), the organic totals since the post was published. Posts of a personal profile return like and comment only.\n\nPinterest returns mediaType and covers the last 90 days, except comment and reaction (lifetime). An image pin adds profileVisit and userFollow; a video pin adds videoView, videoStart, video10sView, videoCompleteView (views that reached 95%), averageWatchTime and watchTime (in seconds) instead.\n\nYouTube also returns insight from YouTube Analytics: the video's lifetime watch time (estimatedMinutesWatched, in minutes), average view duration (averageViewDuration, in seconds), average percentage viewed, subscribers gained and lost and shares, its daily views and watch time of the last 28 days (metrics), and its views per traffic source (trafficSources, such as YT_SEARCH, SHORTS or RELATED_VIDEO). The insight is cached for 6 hours. When YouTube Analytics fails, the request fails with YouTube's error instead of returning empty numbers.\n",
         "operationId": "ContentController_getStatistic",
         "parameters": [
           {
@@ -6935,7 +6967,16 @@
                       "interaction": 10,
                       "follows": 10,
                       "profileVisits": 10,
-                      "profileActivity": 10
+                      "profileActivity": 10,
+                      "poll": {
+                        "options": [
+                          { "text": "Espresso", "percentage": 0.5 },
+                          { "text": "Cold brew", "percentage": 0.3 },
+                          { "text": "Matcha", "percentage": 0.2 }
+                        ],
+                        "totalVotes": 10,
+                        "expiresAt": "2026-12-11T03:04:54.000Z"
+                      }
                     }
                   },
                   "instagramReels": {
@@ -6951,7 +6992,8 @@
                       "interaction": 10,
                       "averageWatchTime": 6.7,
                       "watchTime": 67,
-                      "skipRate": 35.2
+                      "skipRate": 35.2,
+                      "poll": null
                     }
                   },
                   "instagramStory": {
@@ -6969,7 +7011,8 @@
                       "profileVisits": 10,
                       "profileActivity": 10,
                       "replies": 10,
-                      "navigation": 10
+                      "navigation": 10,
+                      "poll": null
                     }
                   },
                   "threads": {
@@ -15139,6 +15182,23 @@
         },
         "required": ["graduationStrategy"]
       },
+      "ScheduleAdditionalInfoPoll": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "example": ["Espresso", "Cold brew", "Matcha"],
+            "description": "The options people vote on, 2 to 4, each 1 to 25 characters. Emoji count as one character. The caption of the post is the question. An empty array posts no poll.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "isDurationExtended": {
+            "type": "boolean",
+            "example": false,
+            "description": "`true` keeps the poll open with no end. `false` or left out closes it 3 days after the post is published."
+          }
+        },
+        "required": ["options"]
+      },
       "ScheduleAdditionalInfoMusicVolume": {
         "type": "object",
         "properties": {
@@ -15360,6 +15420,12 @@
               {
                 "$ref": "#/components/schemas/ScheduleAdditionalInfoTrialParams"
               }
+            ]
+          },
+          "poll": {
+            "description": "Instagram `image`, `album`, `video`, and `reel`, for accounts with music and research turned on. A poll under the caption, which is its question, so `description` is required. Without music and research the schedule fails when it is published. The poll shows in the Instagram app, not on instagram.com, and cannot be changed after publishing. Leave it out or send empty `options` for no poll.",
+            "allOf": [
+              { "$ref": "#/components/schemas/ScheduleAdditionalInfoPoll" }
             ]
           },
           "collaborators": {
