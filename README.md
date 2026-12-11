@@ -13,7 +13,7 @@ This package provides 27 nodes, each mapped to a specific Repliz API group:
 ### Account Management
 
 **Repliz Account** `Standard+`
-Manage connected workspace accounts. Operations: Get All, Count, Get, Get Statistics, Update Automation, Delete. Update Automation takes `pause` to pause the DM automation of a chat when the account replies to it by hand, `mention` (Threads) to reply under Threads posts that mention the account, and every AI reply can read knowledge from Repliz Knowledge (`knowledgeIds`) and answer each person only once in a while (`limit`).
+Manage connected workspace accounts. Operations: Get All, Count, Get, Get Statistics, Update Automation, Delete. Connect links: Get Links, Get Link, Create Link (a link your client opens to connect their own account), Create Reconnect Link, Expire Link. Update Automation takes `pause` to pause the DM automation of a chat when the account replies to it by hand, `mention` (Threads) to reply under Threads posts that mention the account, and every AI reply can read knowledge from Repliz Knowledge (`knowledgeIds`) and answer each person only once in a while (`limit`).
 
 **Repliz Account Facebook** `Gold+`
 Connect and authenticate Facebook pages. Operations: Authorize, Get Pages, Exchange Token, Connect, Reconnect.

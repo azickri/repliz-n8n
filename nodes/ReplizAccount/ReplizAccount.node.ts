@@ -30,6 +30,11 @@ export class ReplizAccount implements INodeType {
 					{ name: 'Update Tags', value: 'updateTags', description: 'Replace every tag of a connected account', action: 'Update account tags' },
 					{ name: 'Rename Tag', value: 'renameTag', description: 'Rename a tag on every account that has it', action: 'Rename an account tag' },
 					{ name: 'Remove Tag', value: 'removeTag', description: 'Remove a tag from every account that has it', action: 'Remove an account tag' },
+					{ name: 'Get Links', value: 'getLinks', description: 'Retrieve the connect links, with the accounts connected through each one', action: 'Get account links' },
+					{ name: 'Get Link', value: 'getLink', description: 'Retrieve one connect link, to check whether the client has connected yet', action: 'Get an account link' },
+					{ name: 'Create Link', value: 'createLink', description: 'Make a link a client opens to connect their own account, without a Repliz login', action: 'Create an account link' },
+					{ name: 'Create Reconnect Link', value: 'createReconnectLink', description: 'Make a link to reconnect one account', action: 'Create an account reconnect link' },
+					{ name: 'Expire Link', value: 'expireLink', description: 'End a connect link at once', action: 'Expire an account link' },
 					{ name: 'Delete', value: 'delete', description: 'Disconnect and remove an account', action: 'Delete an account' },
 				],
 				default: 'getAll',
@@ -39,7 +44,7 @@ export class ReplizAccount implements INodeType {
 				displayName: 'Return All',
 				name: 'returnAll',
 				type: 'boolean',
-				displayOptions: { show: { operation: ['getAll'] } },
+				displayOptions: { show: { operation: ['getAll', 'getLinks'] } },
 				default: false,
 				description: 'Whether to return all results or only up to a limit',
 			},
@@ -47,7 +52,7 @@ export class ReplizAccount implements INodeType {
 				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
-				displayOptions: { show: { operation: ['getAll'], returnAll: [false] } },
+				displayOptions: { show: { operation: ['getAll', 'getLinks'], returnAll: [false] } },
 				typeOptions: { minValue: 1, maxValue: 100 },
 				default: 20,
 				description: 'Max number of results to return',
@@ -116,7 +121,7 @@ export class ReplizAccount implements INodeType {
 				name: 'accountId',
 				type: 'string',
 				required: true,
-				displayOptions: { show: { operation: ['get', 'delete', 'getStatistic', 'updateAutomation', 'updateTags'] } },
+				displayOptions: { show: { operation: ['get', 'delete', 'getStatistic', 'updateAutomation', 'updateTags', 'createReconnectLink'] } },
 				default: '',
 				description: 'The unique identifier of the account',
 			},
@@ -150,6 +155,85 @@ export class ReplizAccount implements INodeType {
 				default: '',
 				placeholder: 'Brand Alpha',
 				description: 'The new name, up to 30 characters. When another tag already has this name, the two are merged.',
+			},
+			// Get Links
+			{
+				displayName: 'Link Status',
+				name: 'linkStatus',
+				type: 'options',
+				displayOptions: { show: { operation: ['getLinks'] } },
+				options: [
+					{ name: 'All', value: '' },
+					{ name: 'Active', value: 'active' },
+					{ name: 'Used', value: 'used' },
+					{ name: 'Expired', value: 'expired' },
+				],
+				default: '',
+				description: 'Active links can still be used, used links are finished, and expired links ran out of time or were ended',
+			},
+			// Get Link / Expire Link
+			{
+				displayName: 'Link ID',
+				name: 'linkId',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['getLink', 'expireLink'] } },
+				default: '',
+				description: 'The _id of the link, from Get Links or Create Link',
+			},
+			// Create Link
+			{
+				displayName: 'Platforms',
+				name: 'platforms',
+				type: 'multiOptions',
+				required: true,
+				displayOptions: { show: { operation: ['createLink'] } },
+				options: [
+					{ name: 'Facebook', value: 'facebook' },
+					{ name: 'Instagram', value: 'instagram' },
+					{ name: 'Threads', value: 'threads' },
+					{ name: 'TikTok', value: 'tiktok' },
+					{ name: 'YouTube', value: 'youtube' },
+					{ name: 'LinkedIn', value: 'linkedin' },
+					{ name: 'Shopee', value: 'shopee' },
+					{ name: 'X (Twitter)', value: 'twitter' },
+					{ name: 'Pinterest', value: 'pinterest' },
+					{ name: 'Google Business Profile', value: 'google_business' },
+				],
+				default: [],
+				description: 'The platforms the client can pick. WhatsApp and Telegram are not supported.',
+			},
+			{
+				displayName: 'Max Accounts',
+				name: 'linkLimit',
+				type: 'number',
+				displayOptions: { show: { operation: ['createLink'] } },
+				typeOptions: { minValue: 1, maxValue: 20 },
+				default: 1,
+				description: 'How many accounts can be connected through the link. Each uses an account slot. Facebook, YouTube, LinkedIn and Google Business Profile let the client pick several after one login.',
+			},
+			{
+				displayName: 'Valid For',
+				name: 'days',
+				type: 'options',
+				displayOptions: { show: { operation: ['createLink', 'createReconnectLink'] } },
+				options: [
+					{ name: '1 Day', value: 1 },
+					{ name: '3 Days', value: 3 },
+					{ name: '7 Days', value: 7 },
+					{ name: '30 Days', value: 30 },
+				],
+				default: 7,
+				description: 'How long the link works before it expires',
+			},
+			{
+				displayName: 'Tags',
+				name: 'linkTags',
+				type: 'string',
+				displayOptions: { show: { operation: ['createLink'] } },
+				default: '',
+				placeholder: 'Brand A',
+				description: 'Comma-separated tags added to every account connected through the link. At most 10, of up to 30 characters each.',
 			},
 			// Update Automation Config
 			{
@@ -219,6 +303,35 @@ export class ReplizAccount implements INodeType {
 					const tag = this.getNodeParameter('tag', i) as string;
 					await replizApiRequest.call(this, 'DELETE', '/public/account/tag', {}, { tag });
 					responseData = { success: true, tag };
+				} else if (operation === 'getLinks') {
+					const returnAll = this.getNodeParameter('returnAll', i) as boolean;
+					const status = this.getNodeParameter('linkStatus', i) as string;
+					const qs: any = {};
+					if (status) qs.status = status;
+
+					if (returnAll) {
+						responseData = await replizApiRequestAllItems.call(this, 'GET', '/public/account/link', {}, qs);
+					} else {
+						const limit = this.getNodeParameter('limit', i) as number;
+						responseData = await replizApiRequest.call(this, 'GET', '/public/account/link', {}, { ...qs, page: 1, limit });
+					}
+				} else if (operation === 'getLink') {
+					const linkId = this.getNodeParameter('linkId', i) as string;
+					responseData = await replizApiRequest.call(this, 'GET', `/public/account/link/${linkId}`);
+				} else if (operation === 'createLink') {
+					const platforms = this.getNodeParameter('platforms', i) as string[];
+					const limit = this.getNodeParameter('linkLimit', i) as number;
+					const days = this.getNodeParameter('days', i) as number;
+					const tags = String(this.getNodeParameter('linkTags', i) || '').split(',').map((s: string) => s.trim()).filter(Boolean);
+					responseData = await replizApiRequest.call(this, 'POST', '/public/account/link', { platforms, limit, days, tags });
+				} else if (operation === 'createReconnectLink') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					const days = this.getNodeParameter('days', i) as number;
+					responseData = await replizApiRequest.call(this, 'POST', '/public/account/link/reconnect', { accountId, days });
+				} else if (operation === 'expireLink') {
+					const linkId = this.getNodeParameter('linkId', i) as string;
+					await replizApiRequest.call(this, 'PUT', `/public/account/link/${linkId}/expire`);
+					responseData = { success: true, linkId };
 				} else if (operation === 'delete') {
 					const accountId = this.getNodeParameter('accountId', i) as string;
 					responseData = await replizApiRequest.call(this, 'DELETE', `/public/account/${accountId}`);
