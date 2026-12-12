@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Comment** and **Repliz Content**: `Reply` and `Create Comment` can send a video instead of an image on Threads (MP4 or MOV) and X (Twitter, MP4 only): `Video URL`, `Video MIME Type`, `Video Duration (seconds)` and an optional `Video Thumbnail URL`, sent as `video`. The request waits up to about 40 seconds while the platform processes the video; when it isn't ready by then it fails and nothing is posted. Other platforms return `400`.
+- Updated `api.json` with `video` on `POST /public/comment/{commentId}` and `POST /public/content/{contentId}/comment` (`BodyReplyCommentDTO`, `BodyCreateCommentDTO`).
+
 - **Repliz Account**: connect links. `Create Link` makes a link (`url`) a client opens to connect their own account to your workspace, without a Repliz login or sharing a password: pick the `Platforms` (WhatsApp and Telegram aren't supported), `Max Accounts` (1 to 20, each uses an account slot), `Valid For` (1, 3, 7 or 30 days) and `Tags` for every account that joins. `Create Reconnect Link` makes one for an `Account ID` that has to be reconnected. `Get Links` (filter by `Link Status`) and `Get Link` show each link's `status` and the `accounts` connected through it, and `Expire Link` ends a link early. Every account that joins sends the `account_connected` webhook.
 - Updated `api.json` with `GET /public/account/link`, `GET /public/account/link/{linkId}`, `POST /public/account/link`, `POST /public/account/link/reconnect` and `PUT /public/account/link/{linkId}/expire` (`BodyCreateLinkAccountDTO`, `BodyCreateReconnectLinkAccountDTO`).
 

@@ -48,6 +48,10 @@ export class ReplizContent implements INodeType {
 			{ displayName: 'Image URL', name: 'imageUrl', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', description: 'Optional: public URL of an image sent along with the text. Supported on Facebook, Threads, TikTok, LinkedIn and X (Twitter), ignored on other platforms.' },
 			{ displayName: 'Image MIME Type', name: 'imageMimeType', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', placeholder: 'e.g. image/jpeg, image/png', description: 'The MIME type of the image. Required when Image URL is set.' },
 			{ displayName: 'Image Thumbnail URL', name: 'imageThumbnailUrl', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', description: 'Optional: smaller preview of the image shown in Repliz' },
+			{ displayName: 'Video URL', name: 'videoUrl', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', description: 'Optional: public URL of a video sent along with the text instead of an image. Supported on Threads (MP4 or MOV) and X (Twitter, MP4 only); other platforms return an error. The request waits up to about 40 seconds while the platform processes the video.' },
+			{ displayName: 'Video MIME Type', name: 'videoMimeType', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', placeholder: 'e.g. video/mp4, video/quicktime', description: 'The MIME type of the video. Required when Video URL is set.' },
+			{ displayName: 'Video Duration (seconds)', name: 'videoDuration', type: 'number', displayOptions: { show: { operation: ['createComment'] } }, default: 0, description: 'Length of the video in seconds. Required when Video URL is set.' },
+			{ displayName: 'Video Thumbnail URL', name: 'videoThumbnailUrl', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', description: 'Optional: cover image of the video shown in Repliz' },
 			// Delete Comment / Like Comment
 			{ displayName: 'Comment ID', name: 'commentId', type: 'string', required: true, displayOptions: { show: { operation: ['deleteComment', 'likeComment'] } }, default: '', description: 'The unique identifier of the comment. On Google Business Profile, Delete Comment deletes your reply to a review: Content ID and Comment ID are both the review ID.' },
 			// Message Comment Author
@@ -153,6 +157,16 @@ export class ReplizContent implements INodeType {
 						body.image = { url: imageUrl, mimetype: this.getNodeParameter('imageMimeType', i) as string };
 						const thumbnail = this.getNodeParameter('imageThumbnailUrl', i) as string;
 						if (thumbnail) body.image.thumbnail = thumbnail;
+					}
+					const videoUrl = this.getNodeParameter('videoUrl', i) as string;
+					if (videoUrl) {
+						body.video = {
+							url: videoUrl,
+							mimetype: this.getNodeParameter('videoMimeType', i) as string,
+							duration: this.getNodeParameter('videoDuration', i) as number,
+						};
+						const thumbnail = this.getNodeParameter('videoThumbnailUrl', i) as string;
+						if (thumbnail) body.video.thumbnail = thumbnail;
 					}
 					responseData = await replizApiRequest.call(this, 'POST', `/public/content/${contentId}/comment`, body);
 				} else if (operation === 'deleteComment') {
