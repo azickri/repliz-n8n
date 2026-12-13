@@ -187,7 +187,7 @@ export class ReplizSchedule implements INodeType {
         type: 'string',
         displayOptions: { show: { operation: ['create', 'update'] } },
         default: '',
-        description: 'Optional title for the post (used by YouTube videos, as the Pinterest pin title, as the title of a LinkedIn Document, and as the name of a Google Business Profile event or offer, where it is required; max 100 characters)',
+        description: 'Optional title for the post (used by YouTube videos, as the Pinterest pin title, as the title of a LinkedIn Document, and as the name of a Business Profile event or offer, where it is required; max 100 characters)',
       },
       {
         displayName: 'Description / Caption',
@@ -451,7 +451,7 @@ export class ReplizSchedule implements INodeType {
           'Specifically applies to WhatsApp, Telegram and Pinterest schedules. The channel, group or board to post to, as returned by Repliz Addon > Get WhatsApp Channels / Get Telegram Channels / Get Pinterest Boards: { "id": "...", "name": "...", "picture": "...", "type": "channel"|"group"|"board" }. "type" is required for Telegram and Pinterest. Sent as additionalInfo.channel. Leave {} to post as WhatsApp Status / Telegram Story; Pinterest always needs a board.',
       },
       {
-        displayName: 'Business Post Type (Google Business Profile)',
+        displayName: 'Business Post Type (Business Profile)',
         name: 'googleBusinessPostType',
         type: 'options',
         displayOptions: {
@@ -467,10 +467,10 @@ export class ReplizSchedule implements INodeType {
         ],
         default: 'standard',
         description:
-          'The kind of Google Business Profile post: an update, an event or an offer. Specifically applies to Google Business Profile schedules with post type text or image (one photo). An update needs Description, up to 1,500 characters. An event or offer needs Title as its name, and Event Start and Event End. Sent as additionalInfo.postType.',
+          'The kind of Business Profile post: an update, an event or an offer. Specifically applies to Business Profile schedules with post type text or image (one photo). An update needs Description, up to 1,500 characters. An event or offer needs Title as its name, and Event Start and Event End. Sent as additionalInfo.postType.',
       },
       {
-        displayName: 'Event Start (Google Business Profile)',
+        displayName: 'Event Start (Business Profile)',
         name: 'googleBusinessStartAt',
         type: 'string',
         displayOptions: {
@@ -486,7 +486,7 @@ export class ReplizSchedule implements INodeType {
           'When the event or offer starts, as YYYY-MM-DDTHH:mm in the local time of the business, with no time zone. Sent as additionalInfo.event.startAt.',
       },
       {
-        displayName: 'Event End (Google Business Profile)',
+        displayName: 'Event End (Business Profile)',
         name: 'googleBusinessEndAt',
         type: 'string',
         displayOptions: {
@@ -502,7 +502,7 @@ export class ReplizSchedule implements INodeType {
           'When the event or offer ends, in the same format, after Event Start. Sent as additionalInfo.event.endAt.',
       },
       {
-        displayName: 'Offer Coupon Code (Google Business Profile)',
+        displayName: 'Offer Coupon Code (Business Profile)',
         name: 'googleBusinessCouponCode',
         type: 'string',
         displayOptions: {
@@ -517,7 +517,7 @@ export class ReplizSchedule implements INodeType {
         description: 'Optional coupon code shown with the offer. Sent as additionalInfo.offer.couponCode.',
       },
       {
-        displayName: 'Offer Redeem URL (Google Business Profile)',
+        displayName: 'Offer Redeem URL (Business Profile)',
         name: 'googleBusinessRedeemUrl',
         type: 'string',
         displayOptions: {
@@ -533,7 +533,7 @@ export class ReplizSchedule implements INodeType {
           'Optional link where the offer can be redeemed online. Sent as additionalInfo.offer.redeemUrl.',
       },
       {
-        displayName: 'Offer Terms (Google Business Profile)',
+        displayName: 'Offer Terms (Business Profile)',
         name: 'googleBusinessTerms',
         type: 'string',
         typeOptions: { rows: 3 },
@@ -548,7 +548,7 @@ export class ReplizSchedule implements INodeType {
         description: 'Optional terms and conditions of the offer. Sent as additionalInfo.offer.terms.',
       },
       {
-        displayName: 'Button (Google Business Profile)',
+        displayName: 'Button (Business Profile)',
         name: 'googleBusinessButtonType',
         type: 'options',
         displayOptions: {
@@ -569,10 +569,10 @@ export class ReplizSchedule implements INodeType {
         ],
         default: '',
         description:
-          'A button under a Google Business Profile update or event (an offer has none). Call Now calls the phone number of the Business Profile; the others open Button URL. Sent as additionalInfo.button.type.',
+          'A button under a Business Profile update or event (an offer has none). Call Now calls the phone number of the Business Profile; the others open Button URL. Sent as additionalInfo.button.type.',
       },
       {
-        displayName: 'Button URL (Google Business Profile)',
+        displayName: 'Button URL (Business Profile)',
         name: 'googleBusinessButtonUrl',
         type: 'string',
         displayOptions: {
@@ -621,7 +621,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Google Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
