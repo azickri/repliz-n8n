@@ -363,20 +363,20 @@ export class ReplizSchedule implements INodeType {
           'Post the Reel as a trial reel, shown to non-followers first. Specifically applies to Instagram schedules with post type video. Manual: you share it with your followers from the Instagram app. Automatic (Performance): Instagram shares it with your followers if it performs well. Sent as additionalInfo.trialParams.graduationStrategy.',
       },
       {
-        displayName: 'Poll Options (Instagram)',
+        displayName: 'Poll Options',
         name: 'pollOptions',
         type: 'string',
         typeOptions: { rows: 4 },
         displayOptions: {
           show: {
             operation: ['create', 'update'],
-            postType: ['image', 'video', 'reel', 'album'],
+            postType: ['text', 'image', 'video', 'reel', 'album'],
           },
         },
         default: '',
         placeholder: 'Espresso\nCold brew\nMatcha',
         description:
-          'A poll under the caption, one option per line: 2 to 4 options, each 1 to 25 characters (an emoji counts as one). The caption is the question, so Description is required. Specifically applies to Instagram schedules with post type image, video, reel or album, of an account with Music & Research turned on: on any other Instagram account the schedule fails when it is published. Shows in the Instagram app only. Leave empty for no poll. Sent as additionalInfo.poll.options.',
+          'A poll on the post, one option per line, at least 2 and all different (an emoji counts as one character). The caption is the question, so Description is required. Post type text: WhatsApp (question up to 255 characters, 12 options of 100) and Telegram (300, 12 options of 100), in a channel or group picked in the channel field below, Threads (4 options of 25, not together with a text attachment), X (4 options of 25) and LinkedIn (140, 4 options of 30). Post type image, video, reel or album: Instagram (4 options of 25), of an account with Music & Research turned on: on any other Instagram account the schedule fails when it is published. An Instagram poll shows in the Instagram app only. Other platforms post without the poll. Leave empty for no poll. Sent as additionalInfo.poll.options.',
       },
       {
         displayName: 'Poll With No End Date (Instagram)',
@@ -391,6 +391,39 @@ export class ReplizSchedule implements INodeType {
         default: false,
         description:
           'Whether to keep the poll open with no end date. Off closes voting 3 days after the post is published. Sent as additionalInfo.poll.isDurationExtended.',
+      },
+      {
+        displayName: 'Poll With Multiple Answers (WhatsApp, Telegram)',
+        name: 'pollIsMultipleAnswer',
+        type: 'boolean',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text'],
+          },
+        },
+        default: false,
+        description:
+          'Whether to let people pick more than one option. Specifically applies to WhatsApp and Telegram schedules with Poll Options. Sent as additionalInfo.poll.isMultipleAnswer.',
+      },
+      {
+        displayName: 'Poll Duration (X, LinkedIn)',
+        name: 'pollDurationDays',
+        type: 'options',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text'],
+          },
+        },
+        options: [
+          { name: '1 Day', value: 1 },
+          { name: '3 Days', value: 3 },
+          { name: '7 Days', value: 7 },
+        ],
+        default: 3,
+        description:
+          'How long voting stays open after the post is published. Specifically applies to X (Twitter) and LinkedIn schedules with Poll Options. Sent as additionalInfo.poll.durationDays.',
       },
       {
         displayName: 'Text Attachment (Threads)',
@@ -621,7 +654,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (Instagram image, video, reel or album with Music & Research, set by its own fields above: { "options": ["...", "..."], "isDurationExtended": false }), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -765,14 +798,28 @@ export class ReplizSchedule implements INodeType {
             additionalInfo.trialParams = { graduationStrategy };
           }
 
-          if (['image', 'video', 'reel', 'album'].includes(type)) {
+          if (['text', 'image', 'video', 'reel', 'album'].includes(type)) {
             const pollOptions = String(
               this.getNodeParameter('pollOptions', i, '') || '',
             )
               .split('\n')
               .map((option) => option.trim())
               .filter(Boolean);
-            if (pollOptions.length) {
+            if (pollOptions.length && type === 'text') {
+              additionalInfo.poll = {
+                options: pollOptions,
+                isMultipleAnswer: this.getNodeParameter(
+                  'pollIsMultipleAnswer',
+                  i,
+                  false,
+                ) as boolean,
+                durationDays: this.getNodeParameter(
+                  'pollDurationDays',
+                  i,
+                  3,
+                ) as number,
+              };
+            } else if (pollOptions.length) {
               additionalInfo.poll = {
                 options: pollOptions,
                 isDurationExtended: this.getNodeParameter(

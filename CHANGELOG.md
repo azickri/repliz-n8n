@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: polls on WhatsApp, Telegram, Threads, X (Twitter) and LinkedIn. `Poll Options` (was `Poll Options (Instagram)`; workflows keep working) also shows for post type `text`, sent as `additionalInfo.poll`, with `Description` as the question. New fields: `Poll With Multiple Answers (WhatsApp, Telegram)` lets people pick more than one option, and `Poll Duration (X, LinkedIn)` keeps voting open for 1, 3 or 7 days (default 3). WhatsApp and Telegram take 2 to 12 options of up to 100 characters, in a channel or a group only, so set the channel field. Threads and X take 2 to 4 options of up to 25 characters, LinkedIn 2 to 4 of up to 30. The question is at most 255 characters on WhatsApp, 300 on Telegram and 140 on LinkedIn. On Threads, a post takes a poll or a text attachment, not both. A poll outside these limits returns `400`.
+- Updated `api.json` with `isMultipleAnswer` and `durationDays` in `ScheduleAdditionalInfoPoll` and the text poll example on `POST /public/schedule`.
+
 - **Repliz Comment** and **Repliz Content**: `Reply` and `Create Comment` can send a video instead of an image on Threads (MP4 or MOV) and X (Twitter, MP4 only): `Video URL`, `Video MIME Type`, `Video Duration (seconds)` and an optional `Video Thumbnail URL`, sent as `video`. The request waits up to about 40 seconds while the platform processes the video; when it isn't ready by then it fails and nothing is posted. Other platforms return `400`.
 - Updated `api.json` with `video` on `POST /public/comment/{commentId}` and `POST /public/content/{contentId}/comment` (`BodyReplyCommentDTO`, `BodyCreateCommentDTO`).
 
