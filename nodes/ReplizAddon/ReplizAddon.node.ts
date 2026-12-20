@@ -17,7 +17,7 @@ export class ReplizAddon implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Access premium Repliz addons: TikTok trending music, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
+		description: 'Access premium Repliz addons: TikTok trending music, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards and YouTube playlists (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
 		defaults: { name: 'Repliz Addon' },
 		inputs: ['main'],
 		outputs: ['main'],
@@ -39,6 +39,10 @@ export class ReplizAddon implements INodeType {
 					{ name: 'Create Pinterest Board', value: 'createPinterestBoard', description: 'Create a public board on a connected Pinterest account, ready to use as the schedule Board', action: 'Create a Pinterest board' },
 					{ name: 'Update Pinterest Board', value: 'updatePinterestBoard', description: 'Rename a Pinterest board or change its description', action: 'Update a Pinterest board' },
 					{ name: 'Delete Pinterest Board', value: 'deletePinterestBoard', description: 'Delete a Pinterest board together with every pin in it', action: 'Delete a Pinterest board' },
+					{ name: 'Get YouTube Playlists', value: 'getYouTubePlaylists', description: 'Retrieve the playlists of a connected YouTube channel, used as the schedule Playlists', action: 'Get YouTube playlists' },
+					{ name: 'Create YouTube Playlist', value: 'createYouTubePlaylist', description: 'Create a playlist on a connected YouTube channel, ready to use in the schedule Playlists', action: 'Create a YouTube playlist' },
+					{ name: 'Update YouTube Playlist', value: 'updateYouTubePlaylist', description: 'Rename a YouTube playlist or change its description or visibility', action: 'Update a YouTube playlist' },
+					{ name: 'Delete YouTube Playlist', value: 'deleteYouTubePlaylist', description: 'Delete a YouTube playlist. Its videos stay on the channel.', action: 'Delete a YouTube playlist' },
 					{ name: 'Get Instagram Profile', value: 'getInstagramProfile', description: 'Retrieve the profile of an Instagram user who messaged the account, including whether they follow it', action: 'Get an Instagram profile' },
 					{ name: 'Get Link Metadata', value: 'getLinkMetadata', description: 'Extract preview metadata (title, description, image) from a URL', action: 'Get link metadata' },
 				],
@@ -241,6 +245,96 @@ export class ReplizAddon implements INodeType {
 				default: '',
 				description: 'Pagination cursor from a previous response (trending only)',
 			},
+			// YouTube Playlists
+			{
+				displayName: 'Account ID',
+				name: 'accountId',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['getYouTubePlaylists', 'createYouTubePlaylist', 'updateYouTubePlaylist', 'deleteYouTubePlaylist'] } },
+				default: '',
+				description: 'The Repliz account ID of the connected YouTube account',
+			},
+			{
+				displayName: 'Playlist ID',
+				name: 'playlistId',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['updateYouTubePlaylist', 'deleteYouTubePlaylist'] } },
+				default: '',
+				placeholder: 'PLJ3a7kQZr5lV0x8m9nqTbHc2wYdE4fGhK',
+				description: 'The `id` of the playlist from Get YouTube Playlists',
+			},
+			{
+				displayName: 'Playlist Name',
+				name: 'playlistName',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['createYouTubePlaylist'] } },
+				default: '',
+				placeholder: 'Repliz Tutorial',
+				description: 'Name of the playlist, up to 150 characters. YouTube rejects HTML tags.',
+			},
+			{
+				displayName: 'Playlist Description',
+				name: 'playlistDescription',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				displayOptions: { show: { operation: ['createYouTubePlaylist'] } },
+				default: '',
+				description: 'Optional description of the playlist, up to 5,000 characters',
+			},
+			{
+				displayName: 'Visibility',
+				name: 'playlistPrivacy',
+				type: 'options',
+				displayOptions: { show: { operation: ['createYouTubePlaylist'] } },
+				options: [
+					{ name: 'Public', value: 'public' },
+					{ name: 'Unlisted', value: 'unlisted' },
+					{ name: 'Private', value: 'private' },
+				],
+				default: 'public',
+				description: 'Who can see the playlist. Unlisted playlists can be opened only by link, private playlists only by the channel owner.',
+			},
+			{
+				displayName: 'Update Fields',
+				name: 'playlistUpdateFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: { show: { operation: ['updateYouTubePlaylist'] } },
+				description: 'Fields left out keep their current value. Videos and schedules of the playlist stay as they are.',
+				options: [
+					{
+						displayName: 'Name',
+						name: 'name',
+						type: 'string',
+						default: '',
+						description: 'The new playlist name, up to 150 characters',
+					},
+					{
+						displayName: 'Description',
+						name: 'description',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+						description: 'The new description, up to 5,000 characters. Leave empty to clear it.',
+					},
+					{
+						displayName: 'Visibility',
+						name: 'privacy',
+						type: 'options',
+						options: [
+							{ name: 'Public', value: 'public' },
+							{ name: 'Unlisted', value: 'unlisted' },
+							{ name: 'Private', value: 'private' },
+						],
+						default: 'public',
+						description: 'Who can see the playlist',
+					},
+				],
+			},
 			// Link Metadata
 			{
 				displayName: 'URL',
@@ -310,6 +404,35 @@ export class ReplizAddon implements INodeType {
 					const boardId = this.getNodeParameter('boardId', i) as string;
 					await replizApiRequest.call(this, 'DELETE', `/public/addon/pinterest/board/${boardId}`, {}, { accountId });
 					responseData = { success: true, boardId };
+				} else if (operation === 'getYouTubePlaylists') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/youtube/playlist', {}, { accountId });
+				} else if (operation === 'createYouTubePlaylist') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					const name = this.getNodeParameter('playlistName', i) as string;
+					const description = this.getNodeParameter('playlistDescription', i) as string;
+					const privacy = this.getNodeParameter('playlistPrivacy', i) as string;
+					responseData = await replizApiRequest.call(this, 'POST', '/public/addon/youtube/playlist', { accountId, name, description, privacy });
+				} else if (operation === 'updateYouTubePlaylist') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					const playlistId = this.getNodeParameter('playlistId', i) as string;
+					const fields = this.getNodeParameter('playlistUpdateFields', i) as { name?: string; description?: string; privacy?: string };
+					const playlists = await replizApiRequest.call(this, 'GET', '/public/addon/youtube/playlist', {}, { accountId });
+					const current = (playlists.docs || []).find((item: any) => item.id == playlistId);
+					if (!current) throw new Error(`Playlist ${playlistId} not found on this YouTube channel`);
+					const playlist = {
+						...current,
+						name: fields.name || current.name,
+						description: fields.description ?? current.description ?? '',
+						privacy: fields.privacy || current.privacy,
+					};
+					await replizApiRequest.call(this, 'PUT', `/public/addon/youtube/playlist/${playlistId}`, { accountId, name: playlist.name, description: playlist.description, privacy: playlist.privacy });
+					responseData = playlist;
+				} else if (operation === 'deleteYouTubePlaylist') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					const playlistId = this.getNodeParameter('playlistId', i) as string;
+					await replizApiRequest.call(this, 'DELETE', `/public/addon/youtube/playlist/${playlistId}`, {}, { accountId });
+					responseData = { success: true, playlistId };
 				} else if (operation === 'getInstagramProfile') {
 					const accountId = this.getNodeParameter('accountId', i) as string;
 					const senderId = this.getNodeParameter('senderId', i) as string;

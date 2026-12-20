@@ -344,6 +344,20 @@ export class ReplizSchedule implements INodeType {
           'Whether the video is made for kids (COPPA). Specifically applies to YouTube schedules with post type video. YouTube turns off comments on it, so First Comment is not posted. Off sends no audience, so the video follows the channel setting. Sent as additionalInfo.isMadeForKids.',
       },
       {
+        displayName: 'Playlists (YouTube, JSON)',
+        name: 'playlistsJson',
+        type: 'json',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['video'],
+          },
+        },
+        default: '[]',
+        description:
+          'Specifically applies to YouTube schedules with post type video. Up to 5 playlists of the channel that the video is added to right after it is published, each one once, as returned by Repliz Addon > Get YouTube Playlists: [{ "id": "...", "name": "..." }]. Each channel has its own playlists, so use the ones of this account. When a playlist cannot take the video, the schedule stays published and its playlistErrorMessage names the playlist and the reason. Leave [] for none. Sent as additionalInfo.playlists.',
+      },
+      {
         displayName: 'Trial Reel (Instagram)',
         name: 'graduationStrategy',
         type: 'options',
@@ -654,7 +668,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids (YouTube video, set by its own field above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private), isMadeForKids and playlists (YouTube video, set by their own fields above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -789,6 +803,23 @@ export class ReplizSchedule implements INodeType {
               i,
               false,
             ) as boolean;
+
+            const playlistsRaw = this.getNodeParameter('playlistsJson', i, '[]');
+            const playlists =
+              typeof playlistsRaw === 'string'
+                ? JSON.parse(playlistsRaw || '[]')
+                : playlistsRaw;
+            const playlistItems = Array.isArray(playlists)
+              ? playlists
+              : playlists?.id
+                ? [playlists]
+                : [];
+            if (playlistItems.length) {
+              additionalInfo.playlists = playlistItems.map((item: any) => ({
+                id: item.id,
+                name: item.name || '',
+              }));
+            }
 
             const graduationStrategy = this.getNodeParameter(
               'graduationStrategy',

@@ -121,7 +121,7 @@ Operations: Get Statistics, Get All Files, Get File, Delete File, Delete Many Fi
 ### Addons
 
 **Repliz Addon** `Premium+`
-Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
+Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get YouTube Playlists, Create YouTube Playlist, Update YouTube Playlist, Delete YouTube Playlist, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. A new playlist is public unless Visibility says otherwise, and deleting a playlist keeps its videos on the channel. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
 
 ---
 
@@ -245,6 +245,8 @@ A Threads `text` reply can carry its own `textAttachment`, like `additionalInfo.
 ```
 
 **YouTube Privacy** — For YouTube videos, the **Privacy (YouTube)** field sets who can watch the video: `Public` (default), `Unlisted` (only people with the link), or `Private` (only the channel owner). It is sent as `additionalInfo.privacy`. Private videos are not listed in Repliz Content, so their automation and statistics do not run.
+
+**YouTube Playlists** — For YouTube videos, the **Playlists (YouTube, JSON)** field adds the video to up to 5 playlists of its channel right after it is published. Pass the items from `Repliz Addon` → **Get YouTube Playlists** (or the result of **Create YouTube Playlist**) of the same account (each channel has its own playlists), for example `{{ $json.docs.slice(0, 2) }}`. It is sent as `additionalInfo.playlists`. When a playlist can't take the video, the schedule stays published and its `playlistErrorMessage` names the playlist and the reason.
 
 **Instagram Trial Reel** — For Instagram videos (Reels), the **Trial Reel (Instagram)** field posts the Reel as a trial reel, shown to non-followers first: `Manual` (`MANUAL`, you share it with your followers from the Instagram app) or `Automatic (Performance)` (`SS_PERFORMANCE`, Instagram shares it with your followers if it performs well). It is sent as `additionalInfo.trialParams.graduationStrategy`. `Off` (default) posts a regular Reel.
 
