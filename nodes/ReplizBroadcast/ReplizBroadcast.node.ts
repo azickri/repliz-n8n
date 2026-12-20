@@ -122,7 +122,7 @@ export class ReplizBroadcast implements INodeType {
 					{ name: 'All Chats', value: 'all', description: 'Every chat that can still get a message' },
 				],
 				default: 'unreplied',
-				description: 'On Facebook, Instagram, and TikTok only chats whose last message from the person is under 24 hours old are listed, as the platforms require. Telegram has no such window.',
+				description: 'On Facebook and Instagram only chats whose last message from the person is under 24 hours old are listed, and on TikTok under 48 hours, as the platforms require. Telegram has no such window.',
 			},
 			{
 				displayName: 'Search',
@@ -193,7 +193,7 @@ export class ReplizBroadcast implements INodeType {
 					{ name: '1 Hour', value: 3600 },
 				],
 				default: 5,
-				description: 'Time between two messages. Repliz sends to one chat at a time and checks each chat again just before: a chat whose 24-hour window closed, or that was answered before its turn with Unreplied, is skipped.',
+				description: 'Time between two messages. Repliz sends to one chat at a time and checks each chat again just before: a chat whose window closed, or that was answered before its turn with Unreplied, is skipped.',
 			},
 			{
 				displayName: 'Media',

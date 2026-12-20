@@ -194,6 +194,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Repliz Broadcast**: on TikTok the messaging window is 48 hours instead of 24. `Get Audience` lists the TikTok chats whose last message from the person is under 48 hours old, and a TikTok chat is skipped as `window_closed` only once those 48 hours are over. Facebook and Instagram keep 24 hours. The descriptions of `Audience` and `Delay` say so.
+- Updated `api.json` with the 48-hour TikTok window in the descriptions of `GET /public/broadcast/audience` and `POST /public/broadcast`.
+
 - **Repliz Automation**, **Repliz Account** and **Repliz Template Automation**: in `Automation Config (JSON)` and `Template Config (JSON)`, each item in `message.keyword.values`, `story.keyword.values` and `chat.keyword.values` can take `"type": "opening"` with its own `opening` flow, to answer that keyword with buttons. `chat` buttons work on Facebook and Instagram. Repliz sets the keyword's `id` and button payloads on save; send `id` back unchanged on update.
 - The description of `Automation Config (JSON)` and `Template Config (JSON)` explains keywords with buttons and links to [Keyword with Buttons](https://docs.repliz.com/api/guides/automation-config#keyword-with-buttons).
 - Updated `api.json` with `ConfigMessageKeyword` and `ConfigMessageKeywordValue` on `ConfigAutomationMessage`, `ConfigAutomationStory` and `ConfigAutomationChat`, and the `payload` note on `ConfigOpeningButton`.
