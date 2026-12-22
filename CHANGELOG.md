@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Research**: `Search Threads Content by Mention` lists the public Threads posts and replies that mention a connected account, newest first (`GET /public/research/threads/content/mention`), with `Since` and `Until` filters and `Next Token` for the next page. Posts from private profiles are not included, and a Threads account connected before November 11, 2026 has to be reconnected once.
+- Updated `api.json` with `GET /public/research/threads/content/mention`.
+
 - **Repliz Schedule**: `Playlists (YouTube, JSON)` adds a YouTube `video` to up to 5 playlists of its channel right after it is published, sent as `additionalInfo.playlists`: `[{ "id": "...", "name": "..." }]`, each playlist once. Each channel has its own playlists. When a playlist can't take the video, the schedule stays published and `playlistErrorMessage` names the playlist and the reason. More than 5 returns `400`.
 - **Repliz Addon**: `Get YouTube Playlists` lists the playlists of a connected YouTube channel (`id`, `name`, `description`, `picture`, `privacy`, `videoCount`), for the field above.
 - **Repliz Addon**: `Create YouTube Playlist`, `Update YouTube Playlist` and `Delete YouTube Playlist` add, edit and delete the playlists of a connected YouTube channel, like the Pinterest board operations. Create takes a name (up to 150 characters), an optional description and `Visibility` (public by default) and returns the playlist, ready for the field above. Update only changes the fields you add and keeps the rest; delete keeps the videos on the channel.

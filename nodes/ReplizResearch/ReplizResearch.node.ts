@@ -88,6 +88,13 @@ export class ReplizResearch implements INodeType {
             action: 'Search Threads content by keyword',
           },
           {
+            name: 'Search Threads Content by Mention',
+            value: 'searchThreadsContentByMention',
+            description:
+              'List the public Threads posts and replies that mention your connected account',
+            action: 'Search Threads content by mention',
+          },
+          {
             name: 'Search Threads Content by User',
             value: 'searchThreadsContentByUser',
             description:
@@ -156,6 +163,7 @@ export class ReplizResearch implements INodeType {
               'getThreadsContentById',
               'getThreadsContentByUrl',
               'searchThreadsContent',
+              'searchThreadsContentByMention',
               'searchThreadsContentByUser',
               'searchThreadsUser',
             ],
@@ -284,6 +292,56 @@ export class ReplizResearch implements INodeType {
             default: 0,
             description:
               'End date/time as a Unix timestamp in seconds (must be used together with Since)',
+          },
+        ],
+      },
+      // Search Threads Content by Mention
+      {
+        displayName:
+          'Lists the posts that mention the account in Account ID, newest first. Posts from private profiles are not included. A Threads account connected before November 11, 2026 has to be reconnected once; until then this fails with an error from Threads.',
+        name: 'mentionNotice',
+        type: 'notice',
+        default: '',
+        displayOptions: {
+          show: { operation: ['searchThreadsContentByMention'] },
+        },
+      },
+      {
+        displayName: 'Next Token',
+        name: 'nextToken',
+        type: 'string',
+        displayOptions: {
+          show: { operation: ['searchThreadsContentByMention'] },
+        },
+        default: '',
+        description:
+          'Pagination cursor token from a previous response to fetch the next page of results. Keep the same Since and Until.',
+      },
+      {
+        displayName: 'Filters',
+        name: 'mentionFilters',
+        type: 'collection',
+        placeholder: 'Add Filter',
+        default: {},
+        displayOptions: {
+          show: { operation: ['searchThreadsContentByMention'] },
+        },
+        options: [
+          {
+            displayName: 'Since (Unix Timestamp)',
+            name: 'since',
+            type: 'number',
+            default: 0,
+            description:
+              'Start date/time as a Unix timestamp in seconds, 1688540400 or later (must be used together with Until)',
+          },
+          {
+            displayName: 'Until (Unix Timestamp)',
+            name: 'until',
+            type: 'number',
+            default: 0,
+            description:
+              'End date/time as a Unix timestamp in seconds, 1688540400 or later (must be used together with Since)',
           },
         ],
       },
@@ -492,6 +550,20 @@ export class ReplizResearch implements INodeType {
             this,
             'GET',
             '/public/research/threads/content/search',
+            {},
+            qs,
+          );
+        } else if (operation === 'searchThreadsContentByMention') {
+          const nextToken = this.getNodeParameter('nextToken', i, '') as string;
+          const filters = this.getNodeParameter('mentionFilters', i, {}) as any;
+          const qs: any = { accountId };
+          if (nextToken) qs.nextToken = nextToken;
+          if (filters.since) qs.since = filters.since;
+          if (filters.until) qs.until = filters.until;
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            '/public/research/threads/content/mention',
             {},
             qs,
           );
