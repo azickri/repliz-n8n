@@ -498,6 +498,20 @@ export class ReplizSchedule implements INodeType {
           'Specifically applies to WhatsApp, Telegram and Pinterest schedules. The channel, group or board to post to, as returned by Repliz Addon > Get WhatsApp Channels / Get Telegram Channels / Get Pinterest Boards: { "id": "...", "name": "...", "picture": "...", "type": "channel"|"group"|"board" }. "type" is required for Telegram and Pinterest. Sent as additionalInfo.channel. Leave {} to post as WhatsApp Status / Telegram Story; Pinterest always needs a board.',
       },
       {
+        displayName: 'Post as Group Status (WhatsApp)',
+        name: 'isGroupStatus',
+        type: 'boolean',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['text', 'image', 'video'],
+          },
+        },
+        default: false,
+        description:
+          'Whether to post to the WhatsApp group in the field above as a Group Status, which only the members of the group see and which disappears after 24 hours, instead of a message in the group chat. Only applies to a WhatsApp group. A poll cannot be a Group Status. Sent as additionalInfo.channel.isStatus.',
+      },
+      {
         displayName: 'Business Post Type (Business Profile)',
         name: 'googleBusinessPostType',
         type: 'options',
@@ -911,6 +925,14 @@ export class ReplizSchedule implements INodeType {
                 picture: channel.picture || '',
                 type: channelType,
               };
+
+              if (
+                channel.id.endsWith('@g.us') &&
+                (channel.isStatus === true ||
+                  (this.getNodeParameter('isGroupStatus', i, false) as boolean))
+              ) {
+                additionalInfo.channel.isStatus = true;
+              }
             }
           }
 

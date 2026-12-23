@@ -222,7 +222,7 @@ A Threads `text` reply can carry its own `textAttachment`, like `additionalInfo.
 }
 ```
 
-**WhatsApp / Telegram Channel / Pinterest Board** — For WhatsApp and Telegram (Text, Image, Video), pass an item from `Repliz Addon` → **Get WhatsApp Channels** or **Get Telegram Channels** to post to that channel or group; it is sent as `additionalInfo.channel`. Leave it `{}` to post as a WhatsApp Status or Telegram Story. To post to several channels or groups, create one schedule per item (e.g. `Split Out` the `docs` field first). Keep `type` for Telegram: its channel and group IDs (`-100...`) look the same.
+**WhatsApp / Telegram Channel / Pinterest Board** — For WhatsApp and Telegram (Text, Image, Video), pass an item from `Repliz Addon` → **Get WhatsApp Channels** or **Get Telegram Channels** to post to that channel or group; it is sent as `additionalInfo.channel`. Leave it `{}` to post as a WhatsApp Status or Telegram Story. A WhatsApp group gets a message in its chat; turn on **Post as Group Status (WhatsApp)** to post a Group Status instead, which only the members of the group see and which disappears after 24 hours. To post to several channels or groups, create one schedule per item (e.g. `Split Out` the `docs` field first). Keep `type` for Telegram: its channel and group IDs (`-100...`) look the same.
 
 ```json
 {

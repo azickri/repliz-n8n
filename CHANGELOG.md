@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: `Post as Group Status (WhatsApp)` posts a text, image or video to a WhatsApp group as a Group Status, which only the members of the group see and which disappears after 24 hours, instead of a message in the group chat. Sent as `additionalInfo.channel.isStatus`. A poll can't be a Group Status.
+- Updated `api.json` with `isStatus` in `ScheduleAdditionalInfoChannel` and the Group Status example on `POST /public/schedule`.
+
 - **Repliz Research**: `Search Threads Content by Mention` lists the public Threads posts and replies that mention a connected account, newest first (`GET /public/research/threads/content/mention`), with `Since` and `Until` filters and `Next Token` for the next page. Posts from private profiles are not included, and a Threads account connected before November 11, 2026 has to be reconnected once.
 - Updated `api.json` with `GET /public/research/threads/content/mention`.
 
