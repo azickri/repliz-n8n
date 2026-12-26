@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Chat**: `Send Message` has `Send as Human Agent (Facebook, Instagram)`, which replies up to 7 days after the person's last message instead of 24 hours, sent as `isHumanAgent`. Off by default. Meta allows it only for replies sent by a person on your team, not for automatic replies or promotions, and can restrict an account that misuses it. It changes nothing within the first 24 hours or on TikTok and Telegram.
+- Updated `api.json` with `isHumanAgent` on `BodySendMessageDTO` and a `Reply as Human Agent` example.
+
 - **Repliz Schedule**: `Post as Group Status (WhatsApp)` posts a text, image or video to a WhatsApp group as a Group Status, which only the members of the group see and which disappears after 24 hours, instead of a message in the group chat. Sent as `additionalInfo.channel.isStatus`. A poll can't be a Group Status.
 - Updated `api.json` with `isStatus` in `ScheduleAdditionalInfoChannel` and the Group Status example on `POST /public/schedule`.
 

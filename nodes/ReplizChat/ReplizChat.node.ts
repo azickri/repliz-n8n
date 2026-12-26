@@ -103,6 +103,7 @@ export class ReplizChat implements INodeType {
 				description: 'Type of message to send. Button, Carousel and Quick Reply work on Facebook and Instagram only',
 			},
 			{ displayName: 'Reply To Message ID', name: 'replyToMessageId', type: 'string', displayOptions: { show: { operation: ['sendMessage'] } }, default: '', description: 'The messageId (not _id) of a message in this chat, from Get Messages, to send this message as a reply that quotes it. TikTok replies are Text only. Leave empty for a normal message.' },
+			{ displayName: 'Send as Human Agent (Facebook, Instagram)', name: 'isHumanAgent', type: 'boolean', displayOptions: { show: { operation: ['sendMessage'] } }, default: false, description: 'Whether to send the message as Human Agent when the last message of the person is 24 hours to 7 days old. Meta allows it only for replies sent by a person on your team, not for automatic replies or promotions, and can restrict an account that misuses it. Changes nothing within the first 24 hours or on TikTok and Telegram.' },
 			{ displayName: 'Text', name: 'text', type: 'string', typeOptions: { rows: 3 }, displayOptions: { show: { operation: ['sendMessage'], messageType: ['text', 'image', 'video', 'audio', 'document'] } }, default: '', description: 'The text content of the message' },
 			{ displayName: 'Media URL', name: 'mediaUrl', type: 'string', displayOptions: { show: { operation: ['sendMessage'], messageType: ['image', 'video', 'audio', 'document'] } }, default: '', description: 'URL of the media file to send' },
 			{ displayName: 'MIME Type', name: 'mimeType', type: 'string', displayOptions: { show: { operation: ['sendMessage'], messageType: ['image', 'video', 'audio', 'document'] } }, default: '', placeholder: 'e.g. image/jpeg, video/mp4', description: 'The MIME type of the media file' },
@@ -226,6 +227,8 @@ export class ReplizChat implements INodeType {
 
 					const replyToMessageId = this.getNodeParameter('replyToMessageId', i, '') as string;
 					if (replyToMessageId) body.replyToMessageId = replyToMessageId;
+
+					if (this.getNodeParameter('isHumanAgent', i, false)) body.isHumanAgent = true;
 
 					responseData = await replizApiRequest.call(this, 'POST', `/public/chat/${chatId}/message`, body);
 				} else if (operation === 'markRead') {
