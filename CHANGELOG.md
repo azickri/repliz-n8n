@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Account**: `Get Statistics` works for Business Profile accounts: the location's `averageRating` and `totalReviewCount`, the last 28 days in `summary` and per day in `metrics` (views on Google Maps and Search by mobile and desktop, direction requests, call, website and message clicks, bookings and menu clicks), and up to 20 `topKeywords` people searched for in `keywordMonth`. A keyword few people used has `impressions` `null` and a `threshold` its count is below. There are no statistics per post.
+- Updated `api.json` with the Business Profile example on `GET /public/account/{accountId}/statistic`.
+
 - **Repliz Chat**: `Send Message` has `Send as Human Agent (Facebook, Instagram)`, which replies up to 7 days after the person's last message instead of 24 hours, sent as `isHumanAgent`. Off by default. Meta allows it only for replies sent by a person on your team, not for automatic replies or promotions, and can restrict an account that misuses it. It changes nothing within the first 24 hours or on TikTok and Telegram.
 - Updated `api.json` with `isHumanAgent` on `BodySendMessageDTO` and a `Reply as Human Agent` example.
 
