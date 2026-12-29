@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Automation**, **Repliz Template Automation** and **Repliz Account**: the automation configuration takes `opening.additional.isSkipFollower` (Instagram). People who already follow the account when they tap the first message's button get the message with the links straight away, without the second message. It needs an active first message and is off when left out.
+- Updated `api.json` with `isSkipFollower` on `ConfigOpeningAdditional`.
+
 - **Repliz Schedule**: `Privacy (YouTube, TikTok)` (was `Privacy (YouTube)`; workflows keep working) also sets who can see a TikTok `video`, `image` or `album`: `Public`, `Friends (TikTok)` (followers the account follows back), `Followers (TikTok)` (for private TikTok accounts) or `Private`. Before, it was ignored on TikTok, so a workflow that sends `Private` to a TikTok account now posts for the account owner only. A TikTok post that isn't public has `postId` `PRIVATE_TIKTOK` and no `postUrl`, and automation and the first comment don't run on it. `Friends` and `Followers` on YouTube return `400`.
 - Updated `api.json` with `friends` and `followers` in `privacy` on `ScheduleAdditionalInfo`.
 
