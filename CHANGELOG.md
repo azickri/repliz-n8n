@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: `Automation (JSON)` sets the automation of one post without a template, for example a DM with that post's own link, sent as `automation`. It takes the same object as `Automation Config (JSON)` in Repliz Automation. `Template ID` is used when both are set. On `Update`, leaving both empty keeps the saved automation, as before, and `null` removes it.
+- **Repliz Template Automation**: `Sync Schedules` on `Update` also sets the new configuration on the schedules made with the template that are not published yet, failed ones included, sent as `isSyncSchedule`. Schedules whose automation was changed by hand and published posts stay as they are. Off by default.
+- Updated `api.json` with `automation` on `BodyCreateSchedulePublicDTO` and `BodyUpdateSchedulePublicDTO`, and `isSyncSchedule` on `PUT /public/template/{templateId}`.
+
+- **Repliz Automation**, **Repliz Template Automation**, **Repliz Account** and **Repliz Schedule**: in the automation configuration, `condition` of `reply` and `message` takes `type` `ai` and a `prompt`, so the AI picks which comments get an answer, for example "Ignore spam and people who only tag a friend". It uses the AI provider or Repliz tokens of the account owner, about 500 tokens per comment. When the AI is not sure, the comment is answered. `type` is `keyword` when left out, so saved configurations keep working as they do.
+- **Repliz Comment**: a comment the AI left out stays `pending` and comes with `skipReason` in `Get All` and `Get`.
+- Updated `api.json` with `ConfigConditionComment`, used by `condition` in `ConfigAutomationReply` and `ConfigAutomationMessage`.
+
 - **Repliz Automation**, **Repliz Template Automation** and **Repliz Account**: the automation configuration takes `opening.additional.isSkipFollower` (Instagram). People who already follow the account when they tap the first message's button get the message with the links straight away, without the second message. It needs an active first message and is off when left out.
 - Updated `api.json` with `isSkipFollower` on `ConfigOpeningAdditional`.
 

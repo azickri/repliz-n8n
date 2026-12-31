@@ -656,7 +656,17 @@ export class ReplizSchedule implements INodeType {
         type: 'string',
         displayOptions: { show: { operation: ['create', 'update'] } },
         default: '',
-        description: 'Optional automation template ID to attach to this post',
+        description:
+          'Optional automation template ID to attach to this post. The schedule gets a copy of the template, and follows it when the template is updated with Sync Schedules on. Used instead of Automation (JSON) when both are set.',
+      },
+      {
+        displayName: 'Automation (JSON)',
+        name: 'automationJson',
+        type: 'json',
+        displayOptions: { show: { operation: ['create', 'update'] } },
+        default: '',
+        description:
+          'Optional automation for this post only, without a template: { "delete": {...}, "reply": {...}, "like": {...}, "message": {...}, "story": {...} }, the same object as Automation Config in Repliz Automation. Send all five, with "isActive": false for the ones you do not use. Leave it empty for none. On update, empty together with Template ID keeps the saved automation, and null removes it. See <a href="https://docs.repliz.com/api/schedule/create-schedule" target="_blank">Create Schedule</a>.',
       },
       {
         displayName: 'Medias (JSON)',
@@ -753,6 +763,7 @@ export class ReplizSchedule implements INodeType {
           const topic = this.getNodeParameter('topic', i) as string;
           const type = this.getNodeParameter('postType', i) as string;
           const templateId = this.getNodeParameter('templateId', i) as string;
+          const automationRaw = this.getNodeParameter('automationJson', i, '');
           const mediasRaw = this.getNodeParameter('mediasJson', i);
           const metaRaw = this.getNodeParameter('metaJson', i);
           const additionalInfoRaw = this.getNodeParameter(
@@ -988,6 +999,12 @@ export class ReplizSchedule implements INodeType {
             replies,
           };
           if (templateId) body.templateId = templateId;
+          // null is sent as it is, it removes the saved automation
+          if (typeof automationRaw !== 'string') {
+            body.automation = automationRaw;
+          } else if (automationRaw.trim()) {
+            body.automation = JSON.parse(automationRaw);
+          }
 
           if (operation === 'create') {
             body.accountId = this.getNodeParameter('accountId', i) as string;

@@ -198,6 +198,8 @@ The **Create** and **Update** operations on `Repliz Schedule` accept several JSO
 
 A Threads `text` reply can carry its own `textAttachment`, like `additionalInfo.textAttachment` of the main post. X ignores it.
 
+**Automation** — The automation of this post when it isn't from a template: an object with `delete`, `reply`, `like`, `message` and `story`, each one with `isActive`. The modules are described in [Automation Config](https://docs.repliz.com/api/guides/automation-config). `Template ID` is used when both are set. On **Update**, leaving both empty keeps the saved automation, and `null` removes it.
+
 **Additional Info** — Tags, mentions, music, products, collaborators, Instagram share-to-feed and trial reel options, and YouTube privacy. `music` takes a TikTok track (Get TikTok Trending Music) for TikTok, or an Instagram audio (Get Instagram Audio) for an Instagram video or reel of an account with Music & Research turned on:
 
 ```json
