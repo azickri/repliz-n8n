@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Schedule**: `Post as Channel or Group Status / Story (WhatsApp, Telegram)` (was `Post as Group Status (WhatsApp)`; workflows keep working) also posts a Story as a Telegram channel or group, and a Status of a WhatsApp channel. Before, it was ignored there, so a workflow that has it on for those now posts a Story or Status. Sent as `additionalInfo.channel.isStatus`.
+- **Repliz Addon**: `Get WhatsApp Channels` and `Get Telegram Channels` return `isStatusSupported`, which tells if a channel or group can take a Status or Story.
+- Updated `api.json` with `isStatusSupported` on both channel lists and the Channel Status and Story examples on `POST /public/schedule`.
+
 - **Repliz Schedule**: `Automation (JSON)` sets the automation of one post without a template, for example a DM with that post's own link, sent as `automation`. It takes the same object as `Automation Config (JSON)` in Repliz Automation. `Template ID` is used when both are set. On `Update`, leaving both empty keeps the saved automation, as before, and `null` removes it.
 - **Repliz Template Automation**: `Sync Schedules` on `Update` also sets the new configuration on the schedules made with the template that are not published yet, failed ones included, sent as `isSyncSchedule`. Schedules whose automation was changed by hand and published posts stay as they are. Off by default.
 - Updated `api.json` with `automation` on `BodyCreateSchedulePublicDTO` and `BodyUpdateSchedulePublicDTO`, and `isSyncSchedule` on `PUT /public/template/{templateId}`.
