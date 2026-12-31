@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Template Automation** and **Repliz Account**: in the automation configuration, `chat` takes a `condition`, which picks the DMs that get an answer. With `type` `ai` and a `prompt`, the AI decides, for example "Answer questions about products, prices and orders. Ignore everything else". With `type` `keyword`, only messages with one of `keywords` are answered. The AI uses the provider or Repliz tokens of the account owner, about 650 tokens per message, and when it is not sure, the message is answered. Without `condition`, every message is answered as before.
+- **Repliz Chat**: a message the AI left out comes with `skipReason` in `Get Messages`.
+- Updated `api.json` with `ConfigConditionChat`, used by `condition` in `ConfigAutomationChat`.
+
 - **Repliz Schedule**: `Post as Channel or Group Status / Story (WhatsApp, Telegram)` (was `Post as Group Status (WhatsApp)`; workflows keep working) also posts a Story as a Telegram channel or group, and a Status of a WhatsApp channel. Before, it was ignored there, so a workflow that has it on for those now posts a Story or Status. Sent as `additionalInfo.channel.isStatus`.
 - **Repliz Addon**: `Get WhatsApp Channels` and `Get Telegram Channels` return `isStatusSupported`, which tells if a channel or group can take a Status or Story.
 - Updated `api.json` with `isStatusSupported` on both channel lists and the Channel Status and Story examples on `POST /public/schedule`.
