@@ -31,7 +31,7 @@ Connect and authenticate YouTube channels. Operations: Authorize, Get Channels, 
 Connect and authenticate LinkedIn organizations. Operations: Authorize, Get Organization, Exchange Token, Connect, Reconnect.
 
 **Repliz Account TikTok** `Gold+`
-Connect and authenticate TikTok accounts. Operations: Authorize, Connect, Reconnect.
+Connect and authenticate TikTok accounts. Operations: Authorize, Connect, Reconnect, Authorize TikTok Open, Create TikTok Open Session, Get TikTok Open Session, Connect TikTok Open, Reconnect TikTok Open. TikTok Open is a second way to connect TikTok, for posting only: the account schedules posts, lists its public videos and reads their statistics, without comments, messages or automation, and comes back with `additional.isOpenAccount: true`. Log in on TikTok's page (Authorize TikTok Open), or with a QR code from the TikTok app: Create TikTok Open Session, then loop Get TikTok Open Session until `isConnected` is `true` and send its `code` to Connect TikTok Open. A TikTok account connected both ways is listed twice and uses two account slots.
 
 **Repliz Account Shopee** `Gold+`
 Connect and authenticate Shopee shops. Operations: Authorize, Connect, Reconnect.
@@ -78,7 +78,7 @@ Retrieve and interact with published social media content. Operations: Get All, 
 Create and manage scheduled posts across platforms.
 Operations: Get All, Get, Create, Update, Delete, Delete Many, Retry.
 
-Supported post types: Text, Image, Video, Reel, Album, Link, Story, Document (a PDF, LinkedIn only, with a required Title). `First Comment` posts a comment on the post right after it goes out (Facebook, Instagram, LinkedIn, YouTube, TikTok), `Post as Draft` keeps it as a draft to publish yourself (TikTok inbox, or the Page drafts of Meta Business Suite on Facebook, not for a Story), and `Turn Off Comments` / `Turn Off Duet` / `Turn Off Stitch` switch those off on TikTok. `Quote Post ID (Threads)` makes a Threads post quote another one, by the ID of a post from Repliz Research.
+Supported post types: Text, Image, Video, Reel, Album, Link, Story, Document (a PDF, LinkedIn only, with a required Title). `First Comment` posts a comment on the post right after it goes out (Facebook, Instagram, LinkedIn, YouTube, TikTok), `Post as Draft` keeps it as a draft to publish yourself (TikTok inbox, or the Page drafts of Meta Business Suite on Facebook, not for a Story), and `Turn Off Comments` / `Turn Off Duet` / `Turn Off Stitch` switch those off on TikTok. On a TikTok Open account, `Privacy` has to be one of the privacies from Repliz Addon → Get TikTok Open Creator, and `Promotes Your Own Business` / `Promotes Another Brand` declare a promotion. `Quote Post ID (Threads)` makes a Threads post quote another one, by the ID of a post from Repliz Research.
 
 **Repliz Knowledge** `Standard+`
 What the AI replies know about your business: products, prices, shipping, FAQs. Set it up once and put its `_id` in `knowledgeIds` of any AI reply in Repliz Account, Repliz Automation or Repliz Template Automation. Operations: Get All, Get, Create, Update, Delete, Add Source, Get Source, Update Source, Refresh Source, Delete Source. A source is a text, FAQs, one website page, or a PDF, DOCX, TXT or MD file uploaded with Repliz Storage. Sources are read in the background: `status` goes from `process` to `ready` or `error`.
@@ -121,7 +121,7 @@ Operations: Get Statistics, Get All Files, Get File, Delete File, Delete Many Fi
 ### Addons
 
 **Repliz Addon** `Premium+`
-Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get YouTube Playlists, Create YouTube Playlist, Update YouTube Playlist, Delete YouTube Playlist, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. A new playlist is public unless Visibility says otherwise, and deleting a playlist keeps its videos on the channel. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
+Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get TikTok Open Music, Get TikTok Open Creator, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get YouTube Playlists, Create YouTube Playlist, Update YouTube Playlist, Delete YouTube Playlist, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. A new playlist is public unless Visibility says otherwise, and deleting a playlist keeps its videos on the channel. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
 
 ---
 
@@ -200,7 +200,7 @@ A Threads `text` reply can carry its own `textAttachment`, like `additionalInfo.
 
 **Automation** — The automation of this post when it isn't from a template: an object with `delete`, `reply`, `like`, `message` and `story`, each one with `isActive`. The modules are described in [Automation Config](https://docs.repliz.com/api/guides/automation-config). `Template ID` is used when both are set. On **Update**, leaving both empty keeps the saved automation, and `null` removes it.
 
-**Additional Info** — Tags, mentions, music, products, collaborators, Instagram share-to-feed and trial reel options, and YouTube privacy. `music` takes a TikTok track (Get TikTok Trending Music) for TikTok, or an Instagram audio (Get Instagram Audio) for an Instagram video or reel of an account with Music & Research turned on:
+**Additional Info** — Tags, mentions, music, products, collaborators, Instagram share-to-feed and trial reel options, and YouTube privacy. `music` takes a TikTok track (Get TikTok Trending Music) for TikTok, a track from Get TikTok Open Music for a video on a TikTok Open account, or an Instagram audio (Get Instagram Audio) for an Instagram video or reel of an account with Music & Research turned on:
 
 ```json
 {

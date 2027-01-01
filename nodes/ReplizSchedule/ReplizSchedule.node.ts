@@ -297,6 +297,34 @@ export class ReplizSchedule implements INodeType {
           'Whether to turn off Stitch for the video. Specifically applies to TikTok schedules with post type video, ignored for a draft. Sent as additionalInfo.isStitchDisabled.',
       },
       {
+        displayName: 'Promotes Your Own Business (TikTok Open)',
+        name: 'isBrandOrganic',
+        type: 'boolean',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['image', 'video', 'album'],
+          },
+        },
+        default: false,
+        description:
+          'Whether the post promotes the creator or their own business. TikTok labels it as Promotional content. Specifically applies to TikTok Open accounts, ignored for a draft. Sent as additionalInfo.isBrandOrganic.',
+      },
+      {
+        displayName: 'Promotes Another Brand (TikTok Open)',
+        name: 'isBrandedContent',
+        type: 'boolean',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['image', 'video', 'album'],
+          },
+        },
+        default: false,
+        description:
+          'Whether the post promotes another brand or a third party. TikTok labels it as Paid partnership, and rejects it with Privacy on Private. Specifically applies to TikTok Open accounts, ignored for a draft. Sent as additionalInfo.isBrandedContent.',
+      },
+      {
         displayName: 'Share to Feed (Instagram)',
         name: 'isShareToFeed',
         type: 'boolean',
@@ -329,7 +357,7 @@ export class ReplizSchedule implements INodeType {
         ],
         default: 'public',
         description:
-          'Who can see the post. Applies to YouTube schedules with post type video and TikTok schedules with post type video, image or album. Unlisted (YouTube, public on TikTok) can be watched only by link, Friends (TikTok, rejected on YouTube) only by followers the account follows back, Followers (TikTok, rejected on YouTube) only by the followers of a private TikTok account, Private only by the account owner. Private YouTube videos are not listed in Repliz Content, so their automation and statistics do not run. A TikTok post that is not public has no link, and automation and the first comment do not run on it. Ignored for a TikTok draft.',
+          'Who can see the post. Applies to YouTube schedules with post type video and TikTok schedules with post type video, image or album. Unlisted (YouTube, public on TikTok) can be watched only by link, Friends (TikTok, rejected on YouTube) only by followers the account follows back, Followers (TikTok, rejected on YouTube) only by the followers of a private TikTok account, Private only by the account owner. Private YouTube videos are not listed in Repliz Content, so their automation and statistics do not run. A TikTok post that is not public has no link, and automation and the first comment do not run on it. Ignored for a TikTok draft. A TikTok Open account only takes the privacies Repliz Addon → Get TikTok Open Creator returns for it, others are rejected.',
       },
       {
         displayName: 'Made for Kids (YouTube)',
@@ -694,7 +722,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private; TikTok: public, friends, followers or private), isMadeForKids and playlists (YouTube video, set by their own fields above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), isBrandOrganic and isBrandedContent (TikTok Open), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private; TikTok: public, friends, followers or private), isMadeForKids and playlists (YouTube video, set by their own fields above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music, or Get TikTok Open Music for a video on a TikTok Open account; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -795,6 +823,16 @@ export class ReplizSchedule implements INodeType {
           if (['image', 'video', 'album'].includes(type)) {
             additionalInfo.isCommentDisabled = this.getNodeParameter(
               'isCommentDisabled',
+              i,
+              false,
+            ) as boolean;
+            additionalInfo.isBrandOrganic = this.getNodeParameter(
+              'isBrandOrganic',
+              i,
+              false,
+            ) as boolean;
+            additionalInfo.isBrandedContent = this.getNodeParameter(
+              'isBrandedContent',
               i,
               false,
             ) as boolean;

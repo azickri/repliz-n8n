@@ -17,7 +17,7 @@ export class ReplizAddon implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Access premium Repliz addons: TikTok trending music, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards and YouTube playlists (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
+		description: 'Access premium Repliz addons: TikTok trending music, TikTok Open music and what its account can post, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards and YouTube playlists (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
 		defaults: { name: 'Repliz Addon' },
 		inputs: ['main'],
 		outputs: ['main'],
@@ -31,6 +31,8 @@ export class ReplizAddon implements INodeType {
 				options: [
 					{ name: 'Get Addon Allocation', value: 'getAddon', description: 'Retrieve current account addon allocation (accounts, operators, storage, twitter)', action: 'Get addon allocation' },
 					{ name: 'Get TikTok Trending Music', value: 'getTrendingMusic', description: 'Retrieve trending music tracks from TikTok by genre and country', action: 'Get TikTok trending music' },
+					{ name: 'Get TikTok Open Music', value: 'getTikTokOpenMusic', description: 'Retrieve trending tracks of TikTok\'s Commercial Music Library, for a video on a TikTok Open account', action: 'Get TikTok Open music' },
+					{ name: 'Get TikTok Open Creator', value: 'getTikTokOpenCreator', description: 'Retrieve what TikTok allows right now for a post to a TikTok Open account: who can see it, what is turned off, and the longest video', action: 'Get TikTok Open creator' },
 					{ name: 'Get Instagram Audio', value: 'getInstagramAudio', description: 'Search Instagram music or original sounds for a scheduled Reel of an account with Music & Research turned on', action: 'Get Instagram audio' },
 					{ name: 'Get Shopee Products', value: 'getShopeeProducts', description: 'Fetch product listings from a connected Shopee shop', action: 'Get Shopee products' },
 					{ name: 'Get WhatsApp Channels', value: 'getWhatsAppChannels', description: 'Retrieve the channels and groups of a connected WhatsApp account, used as the schedule Channel', action: 'Get WhatsApp channels' },
@@ -54,7 +56,7 @@ export class ReplizAddon implements INodeType {
 				name: 'genre',
 				type: 'options',
 				required: true,
-				displayOptions: { show: { operation: ['getTrendingMusic'] } },
+				displayOptions: { show: { operation: ['getTrendingMusic', 'getTikTokOpenMusic'] } },
 				options: GENRE_OPTIONS,
 				default: 'ALL',
 				description: 'Music genre to filter trending tracks',
@@ -64,7 +66,7 @@ export class ReplizAddon implements INodeType {
 				name: 'countryCode',
 				type: 'string',
 				required: true,
-				displayOptions: { show: { operation: ['getTrendingMusic'] } },
+				displayOptions: { show: { operation: ['getTrendingMusic', 'getTikTokOpenMusic'] } },
 				default: 'ID',
 				placeholder: 'e.g. ID, US, GB, JP',
 				description: 'ISO 3166-1 alpha-2 country code to filter trending music by region',
@@ -74,7 +76,7 @@ export class ReplizAddon implements INodeType {
 				name: 'dateRange',
 				type: 'options',
 				required: true,
-				displayOptions: { show: { operation: ['getTrendingMusic'] } },
+				displayOptions: { show: { operation: ['getTrendingMusic', 'getTikTokOpenMusic'] } },
 				options: [
 					{ name: 'Last 1 Day', value: '1DAY' },
 					{ name: 'Last 7 Days', value: '7DAY' },
@@ -83,6 +85,16 @@ export class ReplizAddon implements INodeType {
 				],
 				default: '7DAY',
 				description: 'Time range for trending music data',
+			},
+			// TikTok Open Creator
+			{
+				displayName: 'Account ID',
+				name: 'accountId',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['getTikTokOpenCreator'] } },
+				default: '',
+				description: 'The Repliz account ID of the connected TikTok Open account (additional.isOpenAccount is true)',
 			},
 			// Shopee Products
 			{
@@ -365,6 +377,14 @@ export class ReplizAddon implements INodeType {
 					const countryCode = this.getNodeParameter('countryCode', i) as string;
 					const dateRange = this.getNodeParameter('dateRange', i) as string;
 					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/tiktok/music', {}, { genre, countryCode, dateRange });
+				} else if (operation === 'getTikTokOpenMusic') {
+					const genre = this.getNodeParameter('genre', i) as string;
+					const countryCode = this.getNodeParameter('countryCode', i) as string;
+					const dateRange = this.getNodeParameter('dateRange', i) as string;
+					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/tiktok-open/music', {}, { genre, countryCode, dateRange });
+				} else if (operation === 'getTikTokOpenCreator') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/tiktok-open/creator', {}, { accountId });
 				} else if (operation === 'getShopeeProducts') {
 					const accountId = this.getNodeParameter('accountId', i) as string;
 					const nextToken = this.getNodeParameter('nextToken', i) as string;

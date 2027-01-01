@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Account TikTok**: connects TikTok Open accounts, a second way to connect TikTok for posting only, with `Authorize TikTok Open`, `Connect TikTok Open` and `Reconnect TikTok Open`, or with a QR code from the TikTok app through `Create TikTok Open Session` and `Get TikTok Open Session`. The account comes back with `additional.isOpenAccount: true`. It schedules posts, lists its public videos and reads their statistics, without comments, messages or automation.
+- **Repliz Schedule**: `Promotes Your Own Business (TikTok Open)` and `Promotes Another Brand (TikTok Open)` declare a promotion, sent as `additionalInfo.isBrandOrganic` and `additionalInfo.isBrandedContent`. On a TikTok Open account, `Privacy` has to be one the account allows, otherwise the request returns `400`.
+- **Repliz Addon**: `Get TikTok Open Creator` returns what TikTok allows right now for a post to a TikTok Open account (`privacies`, what is turned off, and `maxVideoDuration`), and `Get TikTok Open Music` returns tracks for a video on one.
+- **Repliz Account**: `Create Link` has `TikTok Open` in `Platforms`.
+- Updated `api.json` with the TikTok Open endpoints, `isBrandOrganic` and `isBrandedContent` on `ScheduleAdditionalInfo`, and `tiktok_open` on `BodyCreateLinkAccountDTO`.
+
 - **Repliz Template Automation** and **Repliz Account**: in the automation configuration, `chat` takes a `condition`, which picks the DMs that get an answer. With `type` `ai` and a `prompt`, the AI decides, for example "Answer questions about products, prices and orders. Ignore everything else". With `type` `keyword`, only messages with one of `keywords` are answered. The AI uses the provider or Repliz tokens of the account owner, about 650 tokens per message, and when it is not sure, the message is answered. Without `condition`, every message is answered as before.
 - **Repliz Chat**: a message the AI left out comes with `skipReason` in `Get Messages`.
 - Updated `api.json` with `ConfigConditionChat`, used by `condition` in `ConfigAutomationChat`.
