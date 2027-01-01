@@ -108,6 +108,9 @@ TikTok operations (they run through TikWM, so save your TikWM API key in Repliz 
 **Repliz Report** `Gold+`
 View and retry background job execution reports. Operations: Get All, Get, Retry. Retry runs the automation again with its current settings, or sends your own `Reply Text` instead.
 
+**Repliz Webhook** `Standard+`
+Manage the URLs that receive Repliz webhook events, and the events sent to them. Operations: Get All Events, Get Event, Retry Event, Get URLs, Update URLs. Update URLs replaces the whole list, and saves only when every URL answers a test event. To start a workflow from an event, use the n8n Webhook node.
+
 ---
 
 ### Storage
@@ -121,7 +124,7 @@ Operations: Get Statistics, Get All Files, Get File, Delete File, Delete Many Fi
 ### Addons
 
 **Repliz Addon** `Premium+`
-Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get YouTube Playlists, Create YouTube Playlist, Update YouTube Playlist, Delete YouTube Playlist, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. A new playlist is public unless Visibility says otherwise, and deleting a playlist keeps its videos on the channel. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
+Access premium platform features. Operations: Get Addon Allocation, Get TikTok Trending Music, Get TikTok Locations, Get Instagram Audio, Get Shopee Products, Get WhatsApp Channels, Get Telegram Channels, Get Pinterest Boards, Create Pinterest Board, Update Pinterest Board, Delete Pinterest Board, Get YouTube Playlists, Create YouTube Playlist, Update YouTube Playlist, Delete YouTube Playlist, Get Instagram Profile, Get Link Metadata. A new board is public, and Create Pinterest Board returns it ready to use as the schedule board. Deleting a board deletes every pin in it on Pinterest. A new playlist is public unless Visibility says otherwise, and deleting a playlist keeps its videos on the channel. Get Instagram Profile takes the `senderId` of an Instagram chat and returns `isFollower` (the user follows the account) and `isFollowing` (the account follows the user), only for users who have messaged the account.
 
 ---
 
@@ -247,6 +250,8 @@ A Threads `text` reply can carry its own `textAttachment`, like `additionalInfo.
 ```
 
 **YouTube Privacy** — For YouTube videos, the **Privacy (YouTube)** field sets who can watch the video: `Public` (default), `Unlisted` (only people with the link), or `Private` (only the channel owner). It is sent as `additionalInfo.privacy`. Private videos are not listed in Repliz Content, so their automation and statistics do not run.
+
+**TikTok Location** — For TikTok images, videos and albums, the **Location (TikTok, JSON)** field shows a place, city or country on the post. Pass an item from `Repliz Addon` → **Get TikTok Locations** of the same account, for example `{{ $json.docs[0] }}`. It is sent as `additionalInfo.location`. Leave it `{}` for none. TikTok doesn't take a location on a draft.
 
 **YouTube Playlists** — For YouTube videos, the **Playlists (YouTube, JSON)** field adds the video to up to 5 playlists of its channel right after it is published. Pass the items from `Repliz Addon` → **Get YouTube Playlists** (or the result of **Create YouTube Playlist**) of the same account (each channel has its own playlists), for example `{{ $json.docs.slice(0, 2) }}`. It is sent as `additionalInfo.playlists`. When a playlist can't take the video, the schedule stays published and its `playlistErrorMessage` names the playlist and the reason.
 

@@ -297,6 +297,20 @@ export class ReplizSchedule implements INodeType {
           'Whether to turn off Stitch for the video. Specifically applies to TikTok schedules with post type video, ignored for a draft. Sent as additionalInfo.isStitchDisabled.',
       },
       {
+        displayName: 'Location (TikTok, JSON)',
+        name: 'locationJson',
+        type: 'json',
+        displayOptions: {
+          show: {
+            operation: ['create', 'update'],
+            postType: ['image', 'video', 'album'],
+          },
+        },
+        default: '{}',
+        description:
+          'Specifically applies to TikTok schedules with post type image, video or album, ignored for a draft. The location shown on the post, an item from Repliz Addon > Get TikTok Locations of the same account: { "id": "...", "name": "...", "address": "..." }. Leave {} for none. Sent as additionalInfo.location.',
+      },
+      {
         displayName: 'Share to Feed (Instagram)',
         name: 'isShareToFeed',
         type: 'boolean',
@@ -694,7 +708,7 @@ export class ReplizSchedule implements INodeType {
         default:
           '{"isAiGenerated":false,"isDraft":false,"isAutoAddMusic":false,"link":"","targetCountries":[],"tags":[],"mentions":[],"collaborators":[],"products":[],"music":{}}',
         description:
-          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled and isStitchDisabled (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private; TikTok: public, friends, followers or private), isMadeForKids and playlists (YouTube video, set by their own fields above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
+          'Extra metadata: isAiGenerated (AI label: TikTok and YouTube video, Facebook reel, Pinterest, Threads post and its replies, Instagram post of every type, on an album the whole carousel), isDraft (TikTok, Facebook except Story, set by its own field above), isAutoAddMusic, firstComment, isCommentDisabled, isDuetDisabled, isStitchDisabled and location (TikTok), set by their own fields above, isShareToFeed (Instagram video), privacy (YouTube video: public, unlisted or private; TikTok: public, friends, followers or private), isMadeForKids and playlists (YouTube video, set by their own fields above), trialParams (Instagram video: { "graduationStrategy": "MANUAL"|"SS_PERFORMANCE" }), poll (text on WhatsApp, Telegram, Threads, X and LinkedIn: { "options": ["...", "..."], "isMultipleAnswer": false, "durationDays": 3 }; Instagram image, video, reel or album with Music & Research: { "options": ["...", "..."], "isDurationExtended": false }; set by its own fields above), link (Pinterest destination URL), textAttachment (Threads text: { "text": "...", "link": "..." }), postType, event, offer and button (Business Profile, set by their own fields above), targetCountries, tags, mentions, collaborators, music (TikTok: a track from Repliz Addon → Get TikTok Trending Music; Instagram video or reel of an account with Music & Research turned on: an item from Get Instagram Audio; with volume: video, music), products',
       },
       {
         displayName: 'Replies (JSON)',
@@ -803,6 +817,19 @@ export class ReplizSchedule implements INodeType {
               i,
               'public',
             ) as string;
+
+            const locationRaw = this.getNodeParameter('locationJson', i, '{}');
+            const location =
+              typeof locationRaw === 'string'
+                ? JSON.parse(locationRaw || '{}')
+                : locationRaw;
+            if (location?.id) {
+              additionalInfo.location = {
+                id: location.id,
+                name: location.name || '',
+                address: location.address || '',
+              };
+            }
           }
 
           if (type === 'video') {

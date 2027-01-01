@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Webhook** node (`API Webhook` Standard+): `Get All Events`, `Get Event` and `Retry Event` read and resend the webhook events of the last 7 days, and `Get URLs` and `Update URLs` read and set the URLs that receive them, each with its token. `Update URLs` replaces the whole list and saves only when every URL answers a test event, so the workflow behind an n8n Webhook URL must be active.
+- Updated `api.json` with `GET`/`PUT /public/webhook`, `GET /public/webhook/endpoint`, `GET /public/webhook/{webhookId}`, `POST /public/webhook/{webhookId}/retry`, `BodyUpdateWebhookDTO` and `BodyWebhookItemDTO`.
+
+- **Repliz Schedule**: `Location (TikTok, JSON)` shows a place, city or country on a TikTok `image`, `video` or `album`, sent as `additionalInfo.location`: `{ "id": "...", "name": "...", "address": "..." }`. TikTok needs both `id` and `name`, and doesn't take a location on a draft. Leave `{}` for none.
+- **Repliz Addon**: `Get TikTok Locations` searches the locations a connected TikTok account can show on its posts (`id`, `name`, `address`, up to 20), for the field above.
+- Updated `api.json` with `GET /public/addon/tiktok/location`, `location` in `ScheduleAdditionalInfo` (`ScheduleAdditionalInfoLocation`) and the TikTok location example on `POST /public/schedule`.
+
 - **Repliz Template Automation** and **Repliz Account**: in the automation configuration, `chat` takes a `condition`, which picks the DMs that get an answer. With `type` `ai` and a `prompt`, the AI decides, for example "Answer questions about products, prices and orders. Ignore everything else". With `type` `keyword`, only messages with one of `keywords` are answered. The AI uses the provider or Repliz tokens of the account owner, about 650 tokens per message, and when it is not sure, the message is answered. Without `condition`, every message is answered as before.
 - **Repliz Chat**: a message the AI left out comes with `skipReason` in `Get Messages`.
 - Updated `api.json` with `ConfigConditionChat`, used by `condition` in `ConfigAutomationChat`.

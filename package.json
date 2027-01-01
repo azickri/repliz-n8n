@@ -52,7 +52,8 @@
       "dist/nodes/ReplizAutomation/ReplizAutomation.node.js",
       "dist/nodes/ReplizCommentSync/ReplizCommentSync.node.js",
       "dist/nodes/ReplizKeywordWatch/ReplizKeywordWatch.node.js",
-      "dist/nodes/ReplizTemplateAutomation/ReplizTemplateAutomation.node.js"
+      "dist/nodes/ReplizTemplateAutomation/ReplizTemplateAutomation.node.js",
+      "dist/nodes/ReplizWebhook/ReplizWebhook.node.js"
     ]
   },
   "scripts": {

@@ -17,7 +17,7 @@ export class ReplizAddon implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Access premium Repliz addons: TikTok trending music, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards and YouTube playlists (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
+		description: 'Access premium Repliz addons: TikTok trending music and locations, Instagram audio, Shopee products, WhatsApp and Telegram channels, Pinterest boards and YouTube playlists (get, create, update, delete), Instagram profile, and link metadata (Premium+)',
 		defaults: { name: 'Repliz Addon' },
 		inputs: ['main'],
 		outputs: ['main'],
@@ -31,6 +31,7 @@ export class ReplizAddon implements INodeType {
 				options: [
 					{ name: 'Get Addon Allocation', value: 'getAddon', description: 'Retrieve current account addon allocation (accounts, operators, storage, twitter)', action: 'Get addon allocation' },
 					{ name: 'Get TikTok Trending Music', value: 'getTrendingMusic', description: 'Retrieve trending music tracks from TikTok by genre and country', action: 'Get TikTok trending music' },
+					{ name: 'Get TikTok Locations', value: 'getTikTokLocations', description: 'Search the places, cities and countries a TikTok post can show, used as the schedule Location', action: 'Get TikTok locations' },
 					{ name: 'Get Instagram Audio', value: 'getInstagramAudio', description: 'Search Instagram music or original sounds for a scheduled Reel of an account with Music & Research turned on', action: 'Get Instagram audio' },
 					{ name: 'Get Shopee Products', value: 'getShopeeProducts', description: 'Fetch product listings from a connected Shopee shop', action: 'Get Shopee products' },
 					{ name: 'Get WhatsApp Channels', value: 'getWhatsAppChannels', description: 'Retrieve the channels and groups of a connected WhatsApp account, used as the schedule Channel', action: 'Get WhatsApp channels' },
@@ -207,6 +208,26 @@ export class ReplizAddon implements INodeType {
 				placeholder: '6793729447315239',
 				description: 'Instagram-scoped ID of the user, the `senderId` of a chat from Repliz Chat. Instagram only returns users who have sent a message to the account; anyone else fails with the error from Instagram.',
 			},
+			// TikTok Locations
+			{
+				displayName: 'Account ID',
+				name: 'accountId',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['getTikTokLocations'] } },
+				default: '',
+				description: 'The Repliz account ID of the connected TikTok account the post goes to',
+			},
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { operation: ['getTikTokLocations'] } },
+				default: '',
+				placeholder: 'new york',
+				description: 'Name of the place, city or country, up to 100 characters. TikTok returns up to 20 locations, so use a more specific name when the place is missing.',
+			},
 			// Instagram Audio
 			{
 				displayName: 'Account ID',
@@ -365,6 +386,10 @@ export class ReplizAddon implements INodeType {
 					const countryCode = this.getNodeParameter('countryCode', i) as string;
 					const dateRange = this.getNodeParameter('dateRange', i) as string;
 					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/tiktok/music', {}, { genre, countryCode, dateRange });
+				} else if (operation === 'getTikTokLocations') {
+					const accountId = this.getNodeParameter('accountId', i) as string;
+					const search = this.getNodeParameter('search', i) as string;
+					responseData = await replizApiRequest.call(this, 'GET', '/public/addon/tiktok/location', {}, { accountId, search });
 				} else if (operation === 'getShopeeProducts') {
 					const accountId = this.getNodeParameter('accountId', i) as string;
 					const nextToken = this.getNodeParameter('nextToken', i) as string;
