@@ -29,7 +29,7 @@ export class ReplizAccountYoutube implements INodeType {
 				],
 				default: 'authorize',
 			},
-			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization' },
+			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization. It must start with https:// or http://, or be an app scheme such as com.example.app:/callback. The code added to it works once, within 1 hour.' },
 			{ displayName: 'Access Token', name: 'token', type: 'string', typeOptions: { password: true }, required: true, displayOptions: { show: { operation: ['getChannel'] } }, default: '', description: 'YouTube access token to list available channels' },
 			{ displayName: 'Authorization Code', name: 'code', type: 'string', required: true, displayOptions: { show: { operation: ['exchange'] } }, default: '', description: 'The authorization code from YouTube OAuth callback' },
 			{ displayName: 'Access Token', name: 'token', type: 'string', typeOptions: { password: true }, required: true, displayOptions: { show: { operation: ['connect'] } }, default: '', description: 'YouTube long-lived access token' },

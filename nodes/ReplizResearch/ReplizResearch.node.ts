@@ -15,9 +15,19 @@ const tiktokOperations = [
   'listTikTokCommentReplies',
 ];
 
-const instagramOperations = [
+const instagramUserOperations = [
   'searchInstagramContentByUser',
   'searchInstagramUser',
+];
+
+const instagramHashtagOperations = [
+  'getInstagramHashtags',
+  'searchInstagramContentByHashtag',
+];
+
+const instagramOperations = [
+  ...instagramUserOperations,
+  ...instagramHashtagOperations,
 ];
 
 export class ReplizResearch implements INodeType {
@@ -41,6 +51,13 @@ export class ReplizResearch implements INodeType {
         type: 'options',
         noDataExpression: true,
         options: [
+          {
+            name: 'Get Searched Instagram Hashtags',
+            value: 'getInstagramHashtags',
+            description:
+              'List the hashtags an Instagram account searched in the last 7 days, out of the 30 Instagram allows',
+            action: 'Get searched Instagram hashtags',
+          },
           {
             name: 'Get Threads Content by ID',
             value: 'getThreadsContentById',
@@ -66,6 +83,13 @@ export class ReplizResearch implements INodeType {
             value: 'listTikTokComments',
             description: 'List the comments of a public TikTok post (TikWM key)',
             action: 'List TikTok comments',
+          },
+          {
+            name: 'Search Instagram Content by Hashtag',
+            value: 'searchInstagramContentByHashtag',
+            description:
+              'Retrieve the top or recent public posts of an Instagram hashtag',
+            action: 'Search Instagram content by hashtag',
           },
           {
             name: 'Search Instagram Content by User',
@@ -145,11 +169,27 @@ export class ReplizResearch implements INodeType {
       },
       {
         displayName:
-          'Instagram research runs with Music & Research, so turn it on for the Instagram account first (Repliz Account Instagram → Authorize Music & Research and Connect Music & Research, or the account card in the Repliz dashboard). Only Business and Creator accounts can be looked up; personal and private accounts return an error from Instagram.',
+          'Instagram research runs with Music & Research, so turn it on for the Instagram account first (Repliz Account Instagram → Authorize Music & Research and Connect Music & Research, or the account card in the Repliz dashboard).',
         name: 'instagramNotice',
         type: 'notice',
         default: '',
         displayOptions: { show: { operation: instagramOperations } },
+      },
+      {
+        displayName:
+          'Only Business and Creator accounts can be looked up; personal and private accounts return an error from Instagram.',
+        name: 'instagramUserNotice',
+        type: 'notice',
+        default: '',
+        displayOptions: { show: { operation: instagramUserOperations } },
+      },
+      {
+        displayName:
+          'Instagram lets each account search 30 different hashtags in a rolling 7 days. Searching the same hashtag again does not use another one.',
+        name: 'instagramHashtagNotice',
+        type: 'notice',
+        default: '',
+        displayOptions: { show: { operation: instagramHashtagOperations } },
       },
       // Shared: Account ID
       {
@@ -369,7 +409,7 @@ export class ReplizResearch implements INodeType {
         description:
           'Pagination cursor token from a previous response to fetch the next page of results',
       },
-      // Search Instagram Content by User / Search Instagram User
+      // Instagram: shared Account ID
       {
         displayName: 'Account ID',
         name: 'accountId',
@@ -380,12 +420,53 @@ export class ReplizResearch implements INodeType {
         description:
           'The ID of your connected Instagram account with Music & Research turned on, used to perform the research',
       },
+      // Search Instagram Content by Hashtag
+      {
+        displayName: 'Hashtag',
+        name: 'hashtag',
+        type: 'string',
+        required: true,
+        displayOptions: {
+          show: { operation: ['searchInstagramContentByHashtag'] },
+        },
+        default: '',
+        placeholder: 'e.g. kopi',
+        description:
+          "The hashtag to search, with or without the '#' prefix. Letters, numbers and underscores only.",
+      },
+      {
+        displayName: 'Sort',
+        name: 'hashtagSort',
+        type: 'options',
+        displayOptions: {
+          show: { operation: ['searchInstagramContentByHashtag'] },
+        },
+        options: [
+          { name: 'Top', value: 'top' },
+          { name: 'Recent (Last 24 Hours)', value: 'recent' },
+        ],
+        default: 'top',
+        description:
+          'Whether to return the most popular posts or the posts of the last 24 hours',
+      },
+      {
+        displayName: 'Next Token',
+        name: 'nextToken',
+        type: 'string',
+        displayOptions: {
+          show: { operation: ['searchInstagramContentByHashtag'] },
+        },
+        default: '',
+        description:
+          'Pagination cursor token from a previous response to fetch the next page of results (up to 30 posts per page). Keep the same Hashtag and Sort. An empty nextToken in the response means there are no more pages.',
+      },
+      // Search Instagram Content by User / Search Instagram User
       {
         displayName: 'Username',
         name: 'username',
         type: 'string',
         required: true,
-        displayOptions: { show: { operation: instagramOperations } },
+        displayOptions: { show: { operation: instagramUserOperations } },
         default: '',
         placeholder: 'e.g. instagram',
         description:
@@ -587,6 +668,27 @@ export class ReplizResearch implements INodeType {
             '/public/research/threads/user',
             {},
             { accountId, username },
+          );
+        } else if (operation === 'getInstagramHashtags') {
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            '/public/research/instagram/hashtag',
+            {},
+            { accountId },
+          );
+        } else if (operation === 'searchInstagramContentByHashtag') {
+          const hashtag = this.getNodeParameter('hashtag', i) as string;
+          const sort = this.getNodeParameter('hashtagSort', i, 'top') as string;
+          const nextToken = this.getNodeParameter('nextToken', i, '') as string;
+          const qs: any = { accountId, hashtag, sort };
+          if (nextToken) qs.nextToken = nextToken;
+          responseData = await replizApiRequest.call(
+            this,
+            'GET',
+            '/public/research/instagram/content/hashtag',
+            {},
+            qs,
           );
         } else if (operation === 'searchInstagramContentByUser') {
           const username = this.getNodeParameter('username', i) as string;

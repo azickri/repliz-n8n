@@ -29,7 +29,7 @@ export class ReplizAccountLinkedIn implements INodeType {
 				],
 				default: 'authorize',
 			},
-			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization' },
+			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization. It must start with https:// or http://, or be an app scheme such as com.example.app:/callback. The code added to it works once, within 1 hour.' },
 			{ displayName: 'Access Token', name: 'token', type: 'string', typeOptions: { password: true }, required: true, displayOptions: { show: { operation: ['getOrganization'] } }, default: '', description: 'LinkedIn access token to list available organizations' },
 			{ displayName: 'Authorization Code', name: 'code', type: 'string', required: true, displayOptions: { show: { operation: ['exchange'] } }, default: '', description: 'The authorization code from LinkedIn OAuth callback' },
 			{ displayName: 'Access Token', name: 'token', type: 'string', typeOptions: { password: true }, required: true, displayOptions: { show: { operation: ['connect'] } }, default: '', description: 'LinkedIn long-lived access token' },

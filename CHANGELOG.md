@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Research**: `Search Instagram Content by Hashtag` lists the public posts of an Instagram hashtag (`GET /public/research/instagram/content/hashtag`), `Top` or `Recent (Last 24 Hours)`, up to 30 per page with `Next Token`. Instagram doesn't say who posted them, so `owner` is empty. `Get Searched Instagram Hashtags` lists the hashtags the account searched in the last 7 days, out of the 30 Instagram allows (`GET /public/research/instagram/hashtag`). Both need an Instagram account with Music & Research turned on.
+- Field descriptions follow the current API: X credits used by `Get All`, `Get Comments` and `Get Statistics` in **Repliz Content**, the URLs `Redirect URL` takes in the **Repliz Account** platform nodes, and the 60-minute limit of `delay` in the automation configuration.
+- Updated `api.json` with both hashtag endpoints, `maximum` on `ConfigDelay`, and the current descriptions of the account, content and schedule endpoints.
+
 - **Repliz Webhook** node (`API Webhook` Standard+): `Get All Events`, `Get Event` and `Retry Event` read and resend the webhook events of the last 7 days, and `Get URLs` and `Update URLs` read and set the URLs that receive them, each with its token. `Update URLs` replaces the whole list and saves only when every URL answers a test event, so the workflow behind an n8n Webhook URL must be active.
 - Updated `api.json` with `GET`/`PUT /public/webhook`, `GET /public/webhook/endpoint`, `GET /public/webhook/{webhookId}`, `POST /public/webhook/{webhookId}/retry`, `BodyUpdateWebhookDTO` and `BodyWebhookItemDTO`.
 

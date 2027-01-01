@@ -30,7 +30,7 @@ export class ReplizAccountFacebook implements INodeType {
 				default: 'authorize',
 			},
 			// Authorize
-			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization' },
+			{ displayName: 'Redirect URL', name: 'redirect', type: 'string', required: true, displayOptions: { show: { operation: ['authorize'] } }, default: '', description: 'The URL to redirect to after OAuth authorization. It must start with https:// or http://, or be an app scheme such as com.example.app:/callback. The code added to it works once, within 1 hour.' },
 			// Get Pages
 			{ displayName: 'Access Token', name: 'token', type: 'string', typeOptions: { password: true }, required: true, displayOptions: { show: { operation: ['getPage'] } }, default: '', description: 'Facebook access token to list available pages' },
 			{ displayName: 'Next Token', name: 'nextToken', type: 'string', displayOptions: { show: { operation: ['getPage'] } }, default: '', description: 'Pagination cursor from a previous response to fetch the next pages. Leave empty for the first page; an empty nextToken in the response means there are no more pages.' },
