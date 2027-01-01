@@ -21,7 +21,7 @@ export class ReplizAccount implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
-					{ name: 'Get All', value: 'getAll', description: 'Retrieve all connected accounts. A TikTok account with additional.isOpenAccount true is TikTok Open: schedules, its public videos and their statistics, without comments, messages or automation.', action: 'Get all accounts' },
+					{ name: 'Get All', value: 'getAll', description: 'Retrieve all connected accounts', action: 'Get all accounts' },
 					{ name: 'Count', value: 'count', description: 'Get account usage statistics per platform', action: 'Count accounts' },
 					{ name: 'Get', value: 'get', description: 'Retrieve detailed info of a specific account', action: 'Get an account' },
 					{ name: 'Get Statistics', value: 'getStatistic', description: 'Retrieve statistics for a specific account (Facebook Page, Instagram, Threads, TikTok, Pinterest, YouTube, LinkedIn organization, Business Profile)', action: 'Get account statistics' },
@@ -193,7 +193,6 @@ export class ReplizAccount implements INodeType {
 					{ name: 'Instagram', value: 'instagram' },
 					{ name: 'Threads', value: 'threads' },
 					{ name: 'TikTok', value: 'tiktok' },
-					{ name: 'TikTok Open', value: 'tiktok_open' },
 					{ name: 'YouTube', value: 'youtube' },
 					{ name: 'LinkedIn', value: 'linkedin' },
 					{ name: 'Shopee', value: 'shopee' },
@@ -202,7 +201,7 @@ export class ReplizAccount implements INodeType {
 					{ name: 'Business Profile', value: 'google_business' },
 				],
 				default: [],
-				description: 'The platforms the client can pick. TikTok Open connects an account for posting only, TikTok one with comments, messages and automation. WhatsApp and Telegram are not supported.',
+				description: 'The platforms the client can pick. WhatsApp and Telegram are not supported.',
 			},
 			{
 				displayName: 'Max Accounts',
