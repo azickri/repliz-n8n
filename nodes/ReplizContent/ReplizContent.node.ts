@@ -30,16 +30,22 @@ export class ReplizContent implements INodeType {
 					{ name: 'Like Comment', value: 'likeComment', description: 'Add a like to a specific comment on a content item', action: 'Like a comment' },
 					{ name: 'Get Statistics', value: 'getStatistics', description: 'Retrieve engagement statistics for a content item. On X (Twitter), each request uses 0.2 X credit.', action: 'Get content statistics' },
 					{ name: 'Message Comment Author', value: 'messageComment', description: 'Send a direct message to a comment author', action: 'Message comment author' },
+					{ name: 'Get Collaboration Invites', value: 'getCollaborations', description: 'Retrieve the collaboration invites an Instagram account has not answered yet', action: 'Get collaboration invites' },
+					{ name: 'Answer Collaboration Invite', value: 'answerCollaboration', description: 'Accept or decline a collaboration invite of an Instagram account', action: 'Answer a collaboration invite' },
 				],
 				default: 'getAll',
 			},
+			// Collaboration invites
+			{ displayName: 'Collaboration invites run with Music & Research, so turn it on for the Instagram account first (Repliz Account Instagram → Authorize Music & Research and Connect Music & Research, or the account card in the Repliz dashboard). Instagram allows 300 reads and 50 answers per account in 24 hours.', name: 'collaborationNotice', type: 'notice', default: '', displayOptions: { show: { operation: ['getCollaborations', 'answerCollaboration'] } } },
 			// Shared account + content IDs
-			{ displayName: 'Account ID', name: 'accountId', type: 'string', required: true, displayOptions: { show: { operation: ['getAll', 'get', 'delete', 'getComments', 'createComment', 'deleteComment', 'likeComment', 'getStatistics', 'messageComment'] } }, default: '', description: 'The ID of the connected account to fetch content from' },
-			{ displayName: 'Content ID', name: 'contentId', type: 'string', required: true, displayOptions: { show: { operation: ['get', 'delete', 'getComments', 'createComment', 'deleteComment', 'likeComment', 'getStatistics', 'messageComment'] } }, default: '', description: 'The unique identifier of the content item' },
+			{ displayName: 'Account ID', name: 'accountId', type: 'string', required: true, displayOptions: { show: { operation: ['getAll', 'get', 'delete', 'getComments', 'createComment', 'deleteComment', 'likeComment', 'getStatistics', 'messageComment', 'getCollaborations', 'answerCollaboration'] } }, default: '', description: 'The ID of the connected account to fetch content from' },
+			{ displayName: 'Content ID', name: 'contentId', type: 'string', required: true, displayOptions: { show: { operation: ['get', 'delete', 'getComments', 'createComment', 'deleteComment', 'likeComment', 'getStatistics', 'messageComment', 'answerCollaboration'] } }, default: '', description: 'The unique identifier of the content item. For Answer Collaboration Invite, the id of the invite from Get Collaboration Invites.' },
 			// Get All
 			{ displayName: 'Content Type', name: 'contentType', type: 'string', displayOptions: { show: { operation: ['getAll'] } }, default: '', placeholder: 'e.g. story, reply, review', description: 'Optional. Instagram: media for posts (default) or story for the stories still live. Threads: media for posts (default) or reply for the replies the account wrote, each with additionalInfo { isReply, parentId, rootId }. Business Profile: media for posts (default) or review for the customer reviews of the location, each with review { rating, reply, updatedAt }, and summary { averageRating, totalReviewCount } in the response. story on a non-Instagram account, reply on a non-Threads account or review on a non-Business Profile account returns 400.' },
 			{ displayName: 'Channel ID', name: 'channelId', type: 'string', displayOptions: { show: { operation: ['getAll'] } }, default: '', placeholder: 'e.g. 120363413774168194@newsletter', description: 'Required for WhatsApp and Telegram accounts: the channel to read posts from, from Repliz Addon > Get WhatsApp Channels / Get Telegram Channels. Optional for Pinterest: a board ID from Repliz Addon > Get Pinterest Boards, to read only that board' },
-			{ displayName: 'Next Token', name: 'nextToken', type: 'string', displayOptions: { show: { operation: ['getAll', 'getComments'] } }, default: '', description: 'Pagination cursor token from previous response' },
+			{ displayName: 'Next Token', name: 'nextToken', type: 'string', displayOptions: { show: { operation: ['getAll', 'getComments', 'getCollaborations'] } }, default: '', description: 'Pagination cursor token from previous response' },
+			// Answer Collaboration Invite
+			{ displayName: 'Accept Invite', name: 'isAccepted', type: 'boolean', required: true, displayOptions: { show: { operation: ['answerCollaboration'] } }, default: true, description: 'Whether to accept the invite, which shows the post on the profile of the account. Turn it off to decline the invite.' },
 			// Get Comments
 			{ displayName: 'Comment ID Filter', name: 'commentIdFilter', type: 'string', displayOptions: { show: { operation: ['getComments'] } }, default: '', description: 'Filter comments by a specific comment ID (optional)' },
 			// Create Comment
@@ -204,6 +210,15 @@ export class ReplizContent implements INodeType {
 						body.quickReply = replizQuickReply(this.getNodeParameter('messageText', i) as string, quickReplies);
 					}
 					responseData = await replizApiRequest.call(this, 'POST', `/public/content/${contentId}/message`, body);
+				} else if (operation === 'getCollaborations') {
+					const nextToken = this.getNodeParameter('nextToken', i) as string;
+					const qs: any = { accountId };
+					if (nextToken) qs.nextToken = nextToken;
+					responseData = await replizApiRequest.call(this, 'GET', '/public/content/collaboration', {}, qs);
+				} else if (operation === 'answerCollaboration') {
+					const contentId = this.getNodeParameter('contentId', i) as string;
+					const isAccepted = this.getNodeParameter('isAccepted', i) as boolean;
+					responseData = await replizApiRequest.call(this, 'POST', `/public/content/collaboration/${contentId}`, { accountId, isAccepted });
 				}
 
 				returnData.push(...this.helpers.returnJsonArray(responseData));

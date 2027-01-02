@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Content**: `Get Collaboration Invites` lists the collaboration invites an Instagram account has not answered yet (`GET /public/content/collaboration`), each with the username of the account that sent it, the caption and the picture or video. `Answer Collaboration Invite` accepts or declines one (`POST /public/content/collaboration/{contentId}`); `Accept Invite` is on by default, and turning it off declines. Both need an Instagram account with Music & Research turned on. Instagram allows 300 reads and 50 answers per account in 24 hours.
+- Updated `api.json` with both collaboration endpoints and `BodyAnswerCollaborationDTO`.
+
 - **Repliz Content**: `Quote Post ID (Threads)` on `Create Comment` quotes another Threads post in the comment, sent as `quotePost.id`. Use the ID of a post from Repliz Research, for example `Get Threads Content by URL`. It works together with an image, a video and `Reply To Comment ID`. Other platforms return an error.
 - Updated `api.json` with `quotePost` on `POST /public/content/{contentId}/comment` (`ObjectQuotePost`).
 

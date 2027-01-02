@@ -24,7 +24,7 @@ export class ReplizAccountInstagram implements INodeType {
 					{ name: 'Authorize', value: 'authorize', description: 'Get Instagram OAuth authorization URL', action: 'Authorize Instagram' },
 					{ name: 'Connect', value: 'connect', description: 'Connect Instagram account using auth code', action: 'Connect Instagram' },
 					{ name: 'Reconnect', value: 'reconnect', description: 'Re-authenticate an existing Instagram account', action: 'Reconnect Instagram' },
-					{ name: 'Authorize Music & Research', value: 'authorizeUnified', description: 'Get the Meta Business login URL that turns on Music & Research (Reels music and Instagram research) for a connected Instagram account', action: 'Authorize Instagram Music & Research' },
+					{ name: 'Authorize Music & Research', value: 'authorizeUnified', description: 'Get the Meta Business login URL that turns on Music & Research (music, polls, collaboration invites and Instagram research) for a connected Instagram account', action: 'Authorize Instagram Music & Research' },
 					{ name: 'Connect Music & Research', value: 'connectUnified', description: 'Finish turning on, or reconnect, Music & Research with the code from the login', action: 'Connect Instagram Music & Research' },
 				],
 				default: 'authorize',
