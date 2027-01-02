@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Repliz Content**: `Quote Post ID (Threads)` on `Create Comment` quotes another Threads post in the comment, sent as `quotePost.id`. Use the ID of a post from Repliz Research, for example `Get Threads Content by URL`. It works together with an image, a video and `Reply To Comment ID`. Other platforms return an error.
+- Updated `api.json` with `quotePost` on `POST /public/content/{contentId}/comment` (`ObjectQuotePost`).
+
 - **Repliz Research**: `Search Instagram Content by Hashtag` lists the public posts of an Instagram hashtag (`GET /public/research/instagram/content/hashtag`), `Top` or `Recent (Last 24 Hours)`, up to 30 per page with `Next Token`. Instagram doesn't say who posted them, so `owner` is empty. `Get Searched Instagram Hashtags` lists the hashtags the account searched in the last 7 days, out of the 30 Instagram allows (`GET /public/research/instagram/hashtag`). Both need an Instagram account with Music & Research turned on.
 - Field descriptions follow the current API: X credits used by `Get All`, `Get Comments` and `Get Statistics` in **Repliz Content**, the URLs `Redirect URL` takes in the **Repliz Account** platform nodes, and the 60-minute limit of `delay` in the automation configuration.
 - Updated `api.json` with both hashtag endpoints, `maximum` on `ConfigDelay`, and the current descriptions of the account, content and schedule endpoints.

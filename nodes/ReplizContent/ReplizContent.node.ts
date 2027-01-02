@@ -52,6 +52,7 @@ export class ReplizContent implements INodeType {
 			{ displayName: 'Video MIME Type', name: 'videoMimeType', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', placeholder: 'e.g. video/mp4, video/quicktime', description: 'The MIME type of the video. Required when Video URL is set.' },
 			{ displayName: 'Video Duration (seconds)', name: 'videoDuration', type: 'number', displayOptions: { show: { operation: ['createComment'] } }, default: 0, description: 'Length of the video in seconds. Required when Video URL is set.' },
 			{ displayName: 'Video Thumbnail URL', name: 'videoThumbnailUrl', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', description: 'Optional: cover image of the video shown in Repliz' },
+			{ displayName: 'Quote Post ID (Threads)', name: 'quotePostId', type: 'string', displayOptions: { show: { operation: ['createComment'] } }, default: '', placeholder: 'e.g. 18012345678901234', description: 'Optional: ID of a Threads post to quote in the comment, from Repliz Research (for example Get Threads Content by URL), or from Get All for a post of the account itself. Content ID is the post you reply to, this is the post you quote. It shows as a card under the text. Threads only; other platforms return an error. Sent as quotePost.id.' },
 			// Delete Comment / Like Comment
 			{ displayName: 'Comment ID', name: 'commentId', type: 'string', required: true, displayOptions: { show: { operation: ['deleteComment', 'likeComment'] } }, default: '', description: 'The unique identifier of the comment. On Business Profile, Delete Comment deletes your reply to a review: Content ID and Comment ID are both the review ID.' },
 			// Message Comment Author
@@ -168,6 +169,8 @@ export class ReplizContent implements INodeType {
 						const thumbnail = this.getNodeParameter('videoThumbnailUrl', i) as string;
 						if (thumbnail) body.video.thumbnail = thumbnail;
 					}
+					const quotePostId = String(this.getNodeParameter('quotePostId', i, '') || '').trim();
+					if (quotePostId) body.quotePost = { id: quotePostId };
 					responseData = await replizApiRequest.call(this, 'POST', `/public/content/${contentId}/comment`, body);
 				} else if (operation === 'deleteComment') {
 					const contentId = this.getNodeParameter('contentId', i) as string;
